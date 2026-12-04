@@ -203,7 +203,7 @@ const src = (slug, n) => `./projects/${slug}/${String(n).padStart(2, "0")}.webp`
    stays the src, so a missing thumbnail degrades instead of breaking; the
    browser picks the 900px file for the small slots the index actually uses. */
 const thumb = slug => `./thumbs/${slug}.webp`;
-const COVER_SIZES = "(max-width: 620px) calc(100vw - 2.2rem), (max-width: 1180px) 46vw, 30vw";
+const COVER_SIZES = "(max-width: 620px) 100vw, (max-width: 999px) 92vw, 58vw";
 function coverAttrs(p, cov) {
   return `src="${src(p.slug, p.cover)}" srcset="${thumb(p.slug)} 900w, ${src(p.slug, p.cover)} ${cov.w}w" ` +
          `sizes="${COVER_SIZES}" width="${cov.w}" height="${cov.h}"`;
@@ -228,6 +228,15 @@ const empty = $("#index-empty");
 
 const visibleProjects = () => PROJECTS.filter(p => filter === "all" || p.category === filter);
 
+/* Close-up for the sparse covers in the grid: how far each cover can zoom in, and where its artwork sits,
+   judged by eye per cover so a quiet plate reads up close and nothing that matters is cut. 1 = shown whole. */
+const PLATE_ZOOM = {
+  "a8-recording": [1.2, "50% 50%"], "baoshu-shigaa": [1.45, "50% 62%"], "birray": [1.75, "50% 56%"],
+  "chronomist": [1.15, "50% 50%"], "elia-k": [1.1, "50% 45%"], "ethereal": [1.12, "50% 68%"],
+  "nice-day": [1.15, "50% 50%"], "tamkoko": [1.08, "50% 45%"],
+  "zoom-nature": [1.9, "50% 50%"]
+};
+const zoomVars = slug => { const z = PLATE_ZOOM[slug]; return z ? `;--z:${z[0]};--zo:${z[1]}` : ""; };
 function renderIndex() {
   const list = visibleProjects();
 
@@ -236,7 +245,7 @@ function renderIndex() {
     const label = `${L.openProject}: ${p.title}`;
     const eager = i < 3;   /* first row loads with the page; the rest lazily */
 
-    return `<button class="plate rise" type="button" data-slug="${p.slug}" style="--accent:${p.accent}" aria-label="${esc(label)}">
+    return `<button class="plate rise" type="button" data-slug="${p.slug}" style="--accent:${p.accent}${zoomVars(p.slug)}" aria-label="${esc(label)}">
   <span class="plate-frame">
     <img ${coverAttrs(p, cov)} alt="${esc(p.title)} — title plate, brand identity by PROJECT21" loading="${eager ? "eager" : "lazy"}" decoding="async">
     <span class="plate-cue" aria-hidden="true">Open <span lang="zh-Hant">開啟</span></span>

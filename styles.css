@@ -363,7 +363,7 @@ button.hero-frame:focus-visible { outline: 2px solid var(--seal); outline-offset
 }
 .plate-frame img {
   width: 100%; height: 100%;
-  object-fit: contain;            /* never crop a supplied title plate */
+  object-fit: contain;            /* never crop a supplied title plate; only the sparse covers zoom in, by hand */
   transition: transform .7s cubic-bezier(.2,.75,.15,1);
 }
 .plate:hover .plate-frame img { transform: scale(1.018); }
@@ -401,6 +401,59 @@ button.hero-frame:focus-visible { outline: 2px solid var(--seal); outline-offset
   letter-spacing: .02em; color: var(--muted);
 }
 .plate-scope .zh { font-size: .95em; }
+
+/* EDITORIAL RHYTHM — plates of different sizes on a 12-column measure, in a six-beat pattern */
+.index { counter-reset: plate; }
+.plate { counter-increment: plate; }
+.plate-name::before { content: counter(plate, decimal-leading-zero); font: 500 .66rem/1 var(--mono); letter-spacing: .08em; color: var(--accent); margin-right: .9em; vertical-align: .22em; }
+.plate-name { font-size: clamp(1rem, 1.25vw, 1.25rem); letter-spacing: -.02em; }
+.plate-scope { font-size: .7rem; }
+@media (min-width: 1000px) {
+  .index { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: clamp(2.2rem, 3.6vw, 3.6rem); align-items: start; }
+  /* four beats, no plate narrower than 5 of 12 columns: wider + smaller dropped beside it with a column of air, then mirrored */
+  .plate:nth-child(4n+1) { grid-column: 1 / span 6; }
+  .plate:nth-child(4n+2) { grid-column: 8 / span 5; margin-top: clamp(3rem, 7vw, 6.5rem); }
+  .plate:nth-child(4n+3) { grid-column: 1 / span 5; }
+  .plate:nth-child(4n+4) { grid-column: 7 / span 6; margin-top: clamp(2.5rem, 5vw, 5rem); }
+  .plate:nth-child(4n+1) .plate-name, .plate:nth-child(4n+4) .plate-name { font-size: clamp(1.3rem, 1.9vw, 1.9rem); }
+}
+.plate-foot { justify-self: start; }
+@media (min-width: 621px) and (max-width: 999px) {
+  /* tablet: a two-thirds plate, then two side by side with the second dropped */
+  .index { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 3.2rem; column-gap: var(--gap); align-items: start; }
+  .plate { grid-column: span 3; }
+  .plate:nth-child(3n+1) { grid-column: 1 / span 4; }
+  .plate:nth-child(6n+4) { grid-column: 3 / span 4; }
+  .plate:nth-child(3n) { margin-top: 3rem; }
+}
+@media (max-width: 620px) {
+  /* phone: one plate edge to edge, then two narrower ones stepping left and right */
+  .index { gap: 2.6rem; }
+  .plate:nth-child(3n+1) .plate-frame { margin-inline: calc(var(--pad) * -1); }
+  .plate:nth-child(3n+2) { width: 84%; }
+  .plate:nth-child(3n) { width: 84%; justify-self: end; }
+}
+/* captions zigzag with the plates: a plate hung right carries its words on the right, number on the outer edge */
+@media (min-width: 1000px) {
+  .index .plate:is(:nth-child(4n+2), :nth-child(4n+4)) .plate-foot { justify-self: end; text-align: right; }
+  .index .plate:is(:nth-child(4n+2), :nth-child(4n+4)) .plate-name::before { content: none; }
+  .index .plate:is(:nth-child(4n+2), :nth-child(4n+4)) .plate-name::after { content: counter(plate, decimal-leading-zero); font: 500 .66rem/1 var(--mono); letter-spacing: .08em; color: var(--accent); margin-left: .9em; vertical-align: .22em; }
+}
+@media (min-width: 621px) and (max-width: 999px) {
+  .index .plate:is(:nth-child(3n), :nth-child(6n+4)) .plate-foot { justify-self: end; text-align: right; }
+  .index .plate:is(:nth-child(3n), :nth-child(6n+4)) .plate-name::before { content: none; }
+  .index .plate:is(:nth-child(3n), :nth-child(6n+4)) .plate-name::after { content: counter(plate, decimal-leading-zero); font: 500 .66rem/1 var(--mono); letter-spacing: .08em; color: var(--accent); margin-left: .9em; vertical-align: .22em; }
+}
+@media (max-width: 620px) {
+  .index .plate:is(:nth-child(3n)) .plate-foot { justify-self: end; text-align: right; }
+  .index .plate:is(:nth-child(3n)) .plate-name::before { content: none; }
+  .index .plate:is(:nth-child(3n)) .plate-name::after { content: counter(plate, decimal-leading-zero); font: 500 .66rem/1 var(--mono); letter-spacing: .08em; color: var(--accent); margin-left: .9em; vertical-align: .22em; }
+}
+/* sparse covers come in close on their artwork, wherever they sit (zoom per cover in site.js) */
+.plate-frame img { transform-origin: var(--zo, 50% 50%); transform: scale(var(--z, 1)); }
+@media (prefers-reduced-motion: no-preference) {
+  .index .plate:hover .plate-frame img { transform: scale(calc(var(--z, 1) * 1.03)); }
+}
 
 /* =================================================================
    KALEIDOSCOPE — a band between Work and Studio. Drawn on a canvas
@@ -1253,7 +1306,7 @@ html.no-js .reveal { opacity: 1; transform: none; }
   .hero-tick { display: none; }
   .plate-peek { display: none; }
   .chapter-progress { transition: none; }
-  .plate:hover .plate-frame img { transform: none; }
+  .plate:hover .plate-frame img { transform: scale(var(--z, 1)); }
 }
 
 /* =================================================================
