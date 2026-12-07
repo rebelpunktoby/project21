@@ -842,14 +842,19 @@ const caseSheet = (() => {
 /* ------------------------------------------------------------------ *
  * 9. READ 閱讀 — compact text that expands to EN + ZH side by side
  * ------------------------------------------------------------------ */
+/* the lead line and the button never move: the longer text slides open below the button */
 function setRead(block, open) {
   const btn  = $(".read-toggle", block);
-  const full = $(".read-full", block);
-  const compact = $(".read-compact", block);
+  const drawer = $(".read-drawer", block);
+  /* the browser would keep what is lower on screen pinned and push this section up: hold the button where it is instead */
+  const root = document.documentElement, y0 = btn.getBoundingClientRect().top;
+  root.style.overflowAnchor = "none";
   block.classList.toggle("is-open", open);
   btn.setAttribute("aria-expanded", String(open));
-  full.hidden = !open;
-  if (compact) compact.hidden = open;
+  if (drawer) drawer.inert = !open;
+  const keep = () => { const d = btn.getBoundingClientRect().top - y0; if (Math.abs(d) > .5) scrollBy(0, d); };
+  requestAnimationFrame(keep);
+  clearTimeout(setRead.t); setRead.t = setTimeout(() => { keep(); root.style.overflowAnchor = ""; }, 650);
 }
 $$(".read").forEach(block => {
   $(".read-toggle", block).addEventListener("click", () =>

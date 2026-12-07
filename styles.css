@@ -648,7 +648,12 @@ body[data-view="flow"] #project-index { display: none; }
   gap: 1.5rem clamp(2rem, 5vw, 5rem);
   align-items: start;
 }
-.read-full[hidden], .read-compact[hidden] { display: none; }
+/* the drawer opens by height, smoothly, below the button; nothing above it moves */
+.read-drawer { display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows .5s cubic-bezier(.2,.7,.2,1), opacity .35s ease; margin-top: -1.6rem; }
+.read-drawer > .read-full { min-height: 0; overflow: hidden; padding-top: 1.6rem; }
+.read.is-open .read-drawer { grid-template-rows: 1fr; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .read-drawer { transition: none; } }
 .read-col { display: grid; gap: 1rem; font-size: .95rem; line-height: 1.68; }
 .read-col[lang="zh-Hant"] { font-size: .9rem; line-height: 1.9; }
 .chapter--studio .read-col { color: rgba(242,240,234,.78); }
@@ -677,25 +682,31 @@ body[data-view="flow"] #project-index { display: none; }
    SERVICES
    ================================================================= */
 .chapter--services { background: var(--paper-2); }
-.services {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0; padding: 0; list-style: none;
-}
+/* four groups that run in order, from the first question to the shelf: editorial rows on one thin
+   red thread, a large heading on the left and the work it covers flowing as one line on the right */
+.services { position: relative; margin: 0; padding: 0 0 0 1.6rem; list-style: none; display: grid; }
+.services::before { content: ""; position: absolute; left: .3rem; top: 1.9rem; bottom: 1.9rem; width: 1px; background: color-mix(in srgb, var(--seal) 55%, transparent); }
 .services > li {
-  display: grid; align-content: start; gap: .9rem;
-  padding: .2rem 1.4rem 2rem 0;
-  position: relative;
+  position: relative; display: grid; grid-template-columns: minmax(11rem, 30%) 1fr; gap: .8rem clamp(1.5rem, 4vw, 4rem);
+  align-items: baseline; padding: clamp(1.2rem, 2.4vw, 1.8rem) 0; border-top: 1px solid var(--line);
 }
-.services > li + li { padding-left: 1.4rem; border-left: 1px solid var(--line); }
+.services > li:last-child { border-bottom: 1px solid var(--line); }
+.services > li::before {
+  content: ""; position: absolute; left: calc(-1.6rem + .3rem - 3.5px); top: calc(clamp(1.2rem, 2.4vw, 1.8rem) + .55em);
+  width: 8px; height: 8px; border-radius: 50%; background: var(--paper); border: 1px solid var(--seal);
+  transition: background-color var(--t), transform var(--t);
+}
+.services > li:hover::before { background: var(--seal); transform: scale(1.25); }
 .services h3 {
-  display: grid; gap: .15rem;
-  font-size: .98rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.25;
+  display: grid; gap: .35rem;
+  font-size: clamp(1.3rem, 2.1vw, 1.9rem); font-weight: 500; letter-spacing: -.03em; line-height: 1.1;
+  transition: transform .4s cubic-bezier(.2,.7,.2,1);
 }
-.services ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .3rem; }
-.services li li {
-  font: 400 .8rem/1.5 var(--sans); color: var(--muted);
-}
+.services > li:hover h3 { transform: translateX(.3rem); }
+.services ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .45rem 0; }
+.services li li { font: 400 .92rem/1.5 var(--sans); color: var(--ink); }
+.services li li + li::before { content: "／"; margin: 0 .7rem 0 .55rem; color: var(--seal); opacity: .7; }
+.services li li [lang="zh-Hant"] { color: var(--muted); }
 
 /* =================================================================
    CONTACT
@@ -1261,9 +1272,6 @@ html.no-js .reveal { opacity: 1; transform: none; }
    RESPONSIVE
    ================================================================= */
 @media (max-width: 1180px) {
-  .services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .services > li:nth-child(3) { border-left: 0; padding-left: 0; }
-  .services > li:nth-child(3), .services > li:nth-child(4) { border-top: 1px solid var(--line); padding-top: 1.2rem; }
 }
 
 @media (max-width: 980px) {
@@ -1316,11 +1324,9 @@ html.no-js .reveal { opacity: 1; transform: none; }
   .chapter-head { align-items: flex-start; flex-direction: column; }
   .index { grid-template-columns: 1fr; gap: 2.2rem; }
 
-  .services { grid-template-columns: 1fr; }
-  .services > li, .services > li + li {
-    padding: 1.2rem 0 1.4rem; border-left: 0; border-top: 1px solid var(--line);
-  }
-  .services > li:first-child { border-top: 0; padding-top: .2rem; }
+  .services > li { grid-template-columns: 1fr; gap: .7rem; }
+  .services ul { display: grid; gap: .35rem; }
+  .services li li + li::before { content: none; }
   .contact { grid-template-columns: 1fr; }
 
   .seq--pair { grid-template-columns: 1fr; }
@@ -1395,7 +1401,7 @@ html.no-js .reveal { opacity: 1; transform: none; }
   .site-header, .chips, .plate-cue, .case-foot, .case-bar, .read-toggle, .weather { display: none; }
   .case-sheet[hidden] { display: grid; }
   .plate-frame, .plate-foot { opacity: 1 !important; transform: none !important; }
-  .read-full[hidden] { display: grid; }
+  .read-drawer { grid-template-rows: 1fr; opacity: 1; }
   .reveal, .rise { opacity: 1; transform: none; animation: none; }
   body { background: #fff; }
   .chapter--studio, body > footer { background: #fff; color: #000; }
