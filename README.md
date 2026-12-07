@@ -15,7 +15,7 @@ All paths are relative, so it runs locally, on GitHub Pages, or on any static ho
     site.js         all content (projects, labels) and all behaviour
     projects/       supplied imagery, untouched — projects/<slug>/01.webp …
     thumbs/         generated 900px covers for the Work index (see below)
-    tools/          build-assets.py
+    tools/          build-assets.py, score-rich.py
     favicon.png, og.png
 
 ## Adding things later
@@ -38,6 +38,11 @@ All paths are relative, so it runs locally, on GitHub Pages, or on any static ho
 Everything else follows automatically: the Work grid and Flow 流 view, the
 filters, the name frame round the hero, Prev / Next inside projects, and the
 project's own hung wall and kaleidoscope.
+
+To give its colourful, detailed pieces a slide of their own inside the project
+view, run `python3 tools/score-rich.py` and paste its `RICH` and `DIM_SAT` tables
+over the ones in `site.js` (the second sets how much colour the project's
+background carries) (needs `pip install numpy` as well).
 
 To show it in the hero rotation too, add `[slug, imageNumber, "alt text"]`
 to the `HERO` list in `site.js`.

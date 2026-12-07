@@ -81,6 +81,10 @@ h2 .zh, h2 [lang="zh-Hant"], h3 [lang="zh-Hant"], .plate-scope .zh, .case-scope 
   display: block;
 }
 h2 [lang="zh-Hant"] { margin-top: .45rem; font-size: .42em; font-weight: 400; color: var(--muted); line-height: 1.4; }
+/* Chinese display lines read better with air between the characters: titles open wide, small labels stay close */
+h2 [lang="zh-Hant"] { letter-spacing: .3em; }
+h3 [lang="zh-Hant"] { letter-spacing: .16em; }
+.studio-lead .zh, .case-intro .zh { letter-spacing: .06em; }
 h3 [lang="zh-Hant"] { margin-top: .2rem; font-size: .78em; font-weight: 400; color: var(--muted); }
 
 .text-link {
@@ -173,7 +177,13 @@ h3 [lang="zh-Hant"] { margin-top: .2rem; font-size: .78em; font-weight: 400; col
   transition: transform var(--t);
 }
 .chapters a:hover { color: var(--ink); }
+/* the current section's word opens up; site.js reserves each link's open width, so nothing beside it moves */
+.chapters a { transition: color var(--t), letter-spacing .45s cubic-bezier(.2,.7,.2,1); }
+.chapters a [lang="zh-Hant"] { transition: letter-spacing .45s cubic-bezier(.2,.7,.2,1); }
+.chapters a.is-current, .chapters.is-measuring a { letter-spacing: .2em; }
+.chapters a.is-current [lang="zh-Hant"], .chapters.is-measuring a [lang="zh-Hant"] { letter-spacing: .3em; }
 .chapters a.is-current { color: var(--ink); }
+.chapters.is-measuring a, .chapters.is-measuring a [lang="zh-Hant"] { transition: none; }
 .chapters a.is-current::after,
 .chapters a:hover::after { transform: scaleX(1); }
 
@@ -228,9 +238,26 @@ h1 .en { display: grid; }
 h1 .h-line { display: block; white-space: nowrap; }
 h1 .h-out { color: transparent; -webkit-text-stroke: max(1px, .022em) var(--ink); }
 @supports not (-webkit-text-stroke: 1px black) { h1 .h-out { color: var(--muted); } }
+/* the headline travels with the scroll: it starts at the top of the hero, rides down beside the plate
+   and lands in its old bottom-left place as the hero leaves; on the way the outlined line slides out
+   and fills with ink, and the 繁中 opens its spacing. --p (0 → 1) is set by site.js. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 981px) {
+  .hero-copy { align-self: stretch; justify-content: flex-start; }
+  .hero-copy h1 { position: sticky; top: calc(var(--bar) + clamp(1.4rem, 4vh, 2.6rem)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* the three lines fan out at different speeds as you scroll: a diagonal cascade */
+  h1 .h-line:first-child { transform: translateX(calc(var(--p, 0) * .35em)); }
+  h1 .h-out {
+    transform: translateX(calc(var(--p, 0) * 1.7em));
+    color: color-mix(in srgb, var(--ink) calc(var(--p, 0) * var(--p, 0) * 100%), transparent);
+  }
+  h1 .zh { letter-spacing: calc(.18em + var(--p, 0) * .24em); transform: translateX(calc(var(--p, 0) * 4.2em)); }
+  h1 .h-line, h1 .zh { will-change: transform; }
+}
 h1 .zh {
   max-width: 26em;
-  font-size: .44em; font-weight: 400; line-height: 1.5; letter-spacing: .04em; color: var(--muted);
+  font-size: .44em; font-weight: 400; line-height: 1.5; letter-spacing: .18em; color: var(--muted);
 }
 
 .hero-plate { position: relative; align-self: end; }
@@ -403,9 +430,6 @@ button.hero-frame:focus-visible { outline: 2px solid var(--seal); outline-offset
 .plate-scope .zh { font-size: .95em; }
 
 /* EDITORIAL RHYTHM — plates of different sizes on a 12-column measure, in a six-beat pattern */
-.index { counter-reset: plate; }
-.plate { counter-increment: plate; }
-.plate-name::before { content: counter(plate, decimal-leading-zero); font: 500 .66rem/1 var(--mono); letter-spacing: .08em; color: var(--accent); margin-right: .9em; vertical-align: .22em; }
 .plate-name { font-size: clamp(1rem, 1.25vw, 1.25rem); letter-spacing: -.02em; }
 .plate-scope { font-size: .7rem; }
 @media (min-width: 1000px) {
@@ -433,27 +457,42 @@ button.hero-frame:focus-visible { outline: 2px solid var(--seal); outline-offset
   .plate:nth-child(3n+2) { width: 84%; }
   .plate:nth-child(3n) { width: 84%; justify-self: end; }
 }
-/* captions zigzag with the plates: a plate hung right carries its words on the right, number on the outer edge */
+/* captions zigzag with the plates: a plate hung right carries its words on the right */
 @media (min-width: 1000px) {
   .index .plate:is(:nth-child(4n+2), :nth-child(4n+4)) .plate-foot { justify-self: end; text-align: right; }
-  .index .plate:is(:nth-child(4n+2), :nth-child(4n+4)) .plate-name::before { content: none; }
-  .index .plate:is(:nth-child(4n+2), :nth-child(4n+4)) .plate-name::after { content: counter(plate, decimal-leading-zero); font: 500 .66rem/1 var(--mono); letter-spacing: .08em; color: var(--accent); margin-left: .9em; vertical-align: .22em; }
 }
 @media (min-width: 621px) and (max-width: 999px) {
   .index .plate:is(:nth-child(3n), :nth-child(6n+4)) .plate-foot { justify-self: end; text-align: right; }
-  .index .plate:is(:nth-child(3n), :nth-child(6n+4)) .plate-name::before { content: none; }
-  .index .plate:is(:nth-child(3n), :nth-child(6n+4)) .plate-name::after { content: counter(plate, decimal-leading-zero); font: 500 .66rem/1 var(--mono); letter-spacing: .08em; color: var(--accent); margin-left: .9em; vertical-align: .22em; }
 }
 @media (max-width: 620px) {
   .index .plate:is(:nth-child(3n)) .plate-foot { justify-self: end; text-align: right; }
-  .index .plate:is(:nth-child(3n)) .plate-name::before { content: none; }
-  .index .plate:is(:nth-child(3n)) .plate-name::after { content: counter(plate, decimal-leading-zero); font: 500 .66rem/1 var(--mono); letter-spacing: .08em; color: var(--accent); margin-left: .9em; vertical-align: .22em; }
 }
 /* sparse covers come in close on their artwork, wherever they sit (zoom per cover in site.js) */
 .plate-frame img { transform-origin: var(--zo, 50% 50%); transform: scale(var(--z, 1)); }
 @media (prefers-reduced-motion: no-preference) {
   .index .plate:hover .plate-frame img { transform: scale(calc(var(--z, 1) * 1.03)); }
 }
+
+/* =================================================================
+   PROJECT VIEW TYPE — one quiet scale, ratio 1.25 (a major third) from 11px,
+   so the words step back and the work leads: 11 · 13.75 · 17.2 · 21.5 · 26.9
+   ================================================================= */
+.case {
+  --t0: .6875rem; --t1: calc(var(--t0) * 1.25); --t2: calc(var(--t1) * 1.25);
+  --t3: calc(var(--t2) * 1.25); --t4: calc(var(--t3) * 1.25);
+}
+.case .case-bar-title, .case .case-close, .case .case-step, .case .case-sheet-title,
+.case .case-cat, .case .next-label, .case .hang-n, .case .case-scope { font-size: var(--t0); }
+.case .case-cat, .case .case-scope { line-height: 1.7; }
+.case .case-sheet .read-col { font-size: var(--t1); line-height: 1.72; gap: .9rem; }
+.case .case-sheet-text { gap: 1.1rem; }
+.case .next-name { font-size: var(--t3); }
+.case .case-track > .case-head h2 { font-size: var(--t4); letter-spacing: -.035em; }
+@media (max-width: 620px) {
+  .case .next-name { font-size: var(--t2); }
+  .case .case-track > .case-head h2 { font-size: var(--t3); }
+}
+.case #d-title:focus { outline: none; }
 
 /* =================================================================
    KALEIDOSCOPE — a band between Work and Studio. Drawn on a canvas
@@ -656,7 +695,7 @@ body[data-view="flow"] #project-index { display: none; }
   padding-left: .55em;
 }
 @supports not (-webkit-text-stroke: 1px black) { .contact-call .ct-out { color: var(--muted); } }
-.contact-call .ct-zh { margin-top: .9rem; font-size: clamp(1rem, 1.7vw, 1.4rem); font-weight: 400; letter-spacing: .06em; color: var(--muted); }
+.contact-call .ct-zh { margin-top: .9rem; font-size: clamp(1rem, 1.7vw, 1.4rem); font-weight: 400; letter-spacing: .32em; color: var(--muted); }
 @supports (animation-timeline: view()) {
   .contact-call .ct-line { animation: ct-in 1ms linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
   .contact-call .ct-out { animation-name: ct-in-r; }
@@ -696,6 +735,12 @@ body > footer .wordmark span { background: var(--paper); color: var(--ink); }
   color: rgba(242,240,234,.6); text-align: center;
 }
 body > footer .text-link { justify-self: end; }
+/* the studio's own mark signs off the page, drawn as vector so it stays sharp at any size */
+.studio-mark { display: inline-flex; color: var(--paper); line-height: 0; justify-self: start; }
+.studio-mark svg { height: clamp(1.7rem, 2.6vw, 2.5rem); width: auto; transition: opacity var(--t); }
+.studio-mark:hover svg { opacity: .75; }
+.colophon a { color: var(--paper); border-bottom: 1px solid rgba(242,240,234,.35); padding-block: .5rem .2rem; }
+.colophon a:hover { border-bottom-color: var(--paper); }
 
 /* =================================================================
    CASE STUDY
@@ -717,10 +762,12 @@ body > footer .text-link { justify-self: end; }
 .case-dim { will-change: opacity, transform; transition: opacity .9s ease .25s, transform .6s ease; }
 /* a visible stage: present behind a centred panel, fuller in the gaps */
 .case-dim.is-on { opacity: calc(.24 + var(--dim-open, 0) * .2); transition: opacity .45s ease, transform .6s ease; }
-/* desktop: the hue breathes slowly, like the Flow stage (dropped on slow devices) */
-@media (hover: hover) and (min-width: 760px) {
-  .case:not(.dim-lite) .case-dim.is-on { animation: dim-hue 36s ease-in-out infinite alternate; }
-  @keyframes dim-hue { from { filter: hue-rotate(-16deg) saturate(1.15); } to { filter: hue-rotate(16deg) saturate(1.15); } }
+/* the background keeps the work's own colour grade (--dim-sat per project, set by site.js): no hue drift,
+   only a slow breath in saturation on desktop (dropped on slow devices and with reduced motion) */
+.case-dim.is-on { filter: saturate(var(--dim-sat, 1)); }
+@media (hover: hover) and (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .case:not(.dim-lite) .case-dim.is-on { animation: dim-breathe 36s ease-in-out infinite alternate; }
+  @keyframes dim-breathe { from { filter: saturate(calc(var(--dim-sat, 1) * .9)); } to { filter: saturate(calc(var(--dim-sat, 1) * 1.06)); } }
 }
 /* the work never sits on raw pattern: each piece gets a paper halo, labels a paper chip */
 .case-track .hang .seq { box-shadow: 0 0 0 .45rem color-mix(in srgb, var(--paper) 88%, transparent), 0 0 2.6rem 1.1rem color-mix(in srgb, var(--paper) 72%, transparent); }
@@ -969,7 +1016,7 @@ body > footer .text-link { justify-self: end; }
   .case-track { gap: 0; padding: 0 var(--pad) 3rem; }
   .case-track > .case-head {
     position: absolute; z-index: 3; left: var(--pad); top: calc(var(--slide) / 2); transform: translateY(-50%);
-    width: min(24rem, 28vw); padding: 1.6rem 1.4rem;
+    width: min(17rem, 24vw); padding: 1.2rem 1.15rem; gap: .8rem;   /* sized to the quieter type */
   }
   .case-track > .case-body { gap: 0; padding: 0 var(--pad); margin-inline: calc(var(--pad) * -1); }
   /* every piece is its own slide: one screen tall, the work as big as the screen allows, snapping into place */
@@ -1215,6 +1262,14 @@ html.no-js .reveal { opacity: 1; transform: none; }
   .chapters a { padding-top: .55rem; white-space: nowrap; }
 
   .hero { grid-template-columns: 1fr; align-items: start; }
+  /* stacked: the headline holds under the bar and the plate rises over it like a curtain */
+  .hero-plate { z-index: 2; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero > .hero-copy { position: sticky; top: .9rem; align-self: start; }
+    /* once the plate has covered it, it stays gone instead of peeking out below the plate */
+    .hero > .hero-copy { opacity: clamp(0, calc((1 - var(--hp, 0)) * 8), 1); }
+    .hero-copy h1 { position: static; }
+  }
   .hero-plate { width: min(82%, 28rem); margin-left: auto; justify-self: auto; }
   .hero-frame { height: auto; width: 100%; }
 
@@ -1251,7 +1306,9 @@ html.no-js .reveal { opacity: 1; transform: none; }
   .case-return { border-left: 0; border-top: 1px solid var(--line); justify-content: flex-start; }
 
   body > footer { grid-template-columns: 1fr auto; min-height: 8rem; }
-  .colophon { display: none; }
+  .colophon .cc { display: none; }   /* phone keeps just the email: the page now ends without the Contact chapter */
+  body > footer { grid-template-columns: 1fr auto; row-gap: 1.4rem; align-items: center; }
+  body > footer .colophon { grid-column: 1 / -1; grid-row: 2; text-align: left; }
 }
 
 /* page up — back to the top of the section you're in */

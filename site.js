@@ -203,7 +203,8 @@ const src = (slug, n) => `./projects/${slug}/${String(n).padStart(2, "0")}.webp`
    stays the src, so a missing thumbnail degrades instead of breaking; the
    browser picks the 900px file for the small slots the index actually uses. */
 const thumb = slug => `./thumbs/${slug}.webp`;
-const COVER_SIZES = "(max-width: 620px) 100vw, (max-width: 999px) 92vw, 58vw";
+/* phones take the 900px cover: crisp at 3× on a 390px screen, about a third of the weight of the full plate */
+const COVER_SIZES = "(max-width: 620px) 300px, (max-width: 999px) 92vw, 58vw";
 function coverAttrs(p, cov) {
   return `src="${src(p.slug, p.cover)}" srcset="${thumb(p.slug)} 900w, ${src(p.slug, p.cover)} ${cov.w}w" ` +
          `sizes="${COVER_SIZES}" width="${cov.w}" height="${cov.h}"`;
@@ -317,6 +318,24 @@ function buildSequence(p) {
    than lined up: big in the middle, then two small stacked and staggered,
    then one hung low, one hung high. Each piece carries its image number.
    Every screen reads it downwards, pieces left, centre and right in turn. Puzzle cells crop to fill; tap to see the whole image. */
+/* The colourful, information-dense pieces of each project (scored once for colour and detail across every
+   image by tools/score-rich.py): these always stand alone at full slide size, never packed into a
+   mosaic or a pair, so the work worth reading closely gets the room to be read. */
+const RICH = {
+  "a8-recording": [3, 4, 5, 9],
+  "baoshu-shigaa": [2, 4, 5, 7, 9, 10],
+  "chronomist": [1, 3, 5, 6, 24, 25],
+  "durreal": [1, 3, 4, 16, 17, 18],
+  "elia-k": [3, 6, 7, 8, 9],
+  "ethereal": [3, 5, 6, 8, 9, 12, 17, 19],
+  "jiajia-cafe": [2, 7, 8, 9, 10, 11, 12, 13, 17],
+  "kokoa": [3, 8, 9, 13, 15, 19],
+  "sorelle": [5, 15, 20],
+  "tamkoko": [1, 20, 21],
+  "white-and-white": [2, 12, 14, 15, 16, 17, 18, 19],
+  "zoom-nature": [1, 3]
+};
+
 function sequenceHTML(p) {
   const all = sheet(p.slug);
   const opening = all.find(x => x.n === p.cover);
@@ -335,10 +354,14 @@ function sequenceHTML(p) {
       html: `<div class="seq seq--mosaic seq--m${items.length}${stack ? "v" : ""}" style="aspect-ratio:${ratio.toFixed(3)};--ar:${ratio.toFixed(3)}">${items.map(it =>
       `<button class="m-cell" type="button" data-zoom="${src(p.slug, it.n)}" aria-label="${esc("View larger 放大檢視")}">${imgTag(p.slug, it, alt(), false)}</button>`).join("")}</div>` };
   };
+  const rich = new Set(RICH[p.slug] || []);
   const groupRun = (run, land) => {
     const sizes = land ? [1, 4, 2] : [1, 4, 3], out = [];
     for (let k = 0, g = 0; k < run.length; g++) {
-      const take = Math.min(sizes[g % 3], run.length - k);
+      if (rich.has(run[k].n)) { const s = single(run[k]); s.rich = true; out.push(s); k++; continue; }
+      /* a group stops short of the next rich piece, so that one still stands alone */
+      let room = 0; while (k + room < run.length && !rich.has(run[k + room].n)) room++;
+      const take = Math.min(sizes[g % 3], room);
       out.push(take === 1 ? single(run[k]) : mosaic(run.slice(k, k + take), land));
       k += take;
     }
@@ -367,9 +390,10 @@ function sequenceHTML(p) {
   for (let i = 0; i < pieces.length; i++) {
     const a = pieces[i], b = pieces[i + 1];
     let slot = ROT[r % 4];
-    const solo = x => x && x.kind !== "mosaic" && x.kind !== "full";
+    const solo = x => x && x.kind !== "mosaic" && x.kind !== "full" && !x.rich;
     if (slot === "pair" && !(solo(a) && solo(b))) slot = last === "low" ? "high" : "low";
     if (slot === last && (slot === "low" || slot === "high")) slot = slot === "low" ? "high" : "low";   /* never two at the same height */
+    if (a.rich && (slot === "pair" || slot === "low" || slot === "high")) slot = "big";   /* rich pieces get the biggest wall */
     if (a.kind === "full") slot = "mid";
     last = slot;
     if (slot === "pair") {
@@ -393,8 +417,13 @@ const dCat = $("#d-cat"), dTitle = $("#d-title"), dScope = $("#d-scope"),
       dDesc = $("#d-desc"), dBody = $("#d-body"), dBar = $("#d-bar-title"),
       dNext = $("#d-next"), dSheetTitle = $("#d-sheet-title");
 
+/* the background's colour grade follows the work: monochrome projects sit on a quiet grey, colourful ones keep
+   their colour (each project's average colourfulness, measured from its images by tools/score-rich.py) */
+const DIM_SAT = {"a8-recording": 1.12, "baoshu-shigaa": 1.12, "birray": 0.73, "chronomist": 0.57, "durreal": 0.98, "elia-k": 0.55, "ethereal": 1.12, "jiajia-cafe": 1.12, "kokoa": 1.12, "nice-day": 0.73, "sorelle": 1.12, "tamkoko": 0.88, "white-and-white": 0.87, "zoom-nature": 1.03};
+
 function fillDialog(p) {
   dialog.style.setProperty("--accent", p.accent);
+  dialog.style.setProperty("--dim-sat", DIM_SAT[p.slug] ?? 1);
   dCat.innerHTML = pair(L.categories[p.category]);
   dTitle.textContent = p.title;
   dBar.textContent = p.title;
@@ -426,6 +455,8 @@ function showProject(p) {
   dBody.classList.toggle("wipe-x", PROJECTS.indexOf(p) % 2 === 1);
   document.body.classList.add("dialog-open");
   if (!dialog.open) dialog.showModal();
+  /* land on the project's name, not on the first button in the bar */
+  if (dTitle) { dTitle.setAttribute("tabindex", "-1"); try { dTitle.focus({ preventScroll: true }); } catch (_) {} }
   dialog.scrollTop = 0;
   const tr = $("#case-track"); if (tr) tr.scrollTop = 0;
   const gh = $("#case-ghost"); if (gh) gh.textContent = p.title;
@@ -832,6 +863,40 @@ $$(".read").forEach(block => {
    of the section you're in (Work, Studio …), named on the button so you know
    where it goes. Near a section's top already, it goes to the page top.
    Shows once you're a screen down; hidden while a project is open. */
+/* the hero headline's travel: 0 at the top of its column, 1 where it lands at the bottom */
+function initHeroTravel() {
+  const copy = $(".hero-copy"), h = $("#hero-title"); if (!copy || !h) return;
+  let raf = 0, hiddenIO = 0;
+  /* inside an app's preview frame the page itself may never scroll (the frame is stretched and the app scrolls);
+     how much of the hero has left the real screen is then the only measure, so read that too */
+  const hero = $(".hero");
+  if (hero && "IntersectionObserver" in window) {
+    const steps = Array.from({ length: 101 }, (_, k) => k / 100);
+    new IntersectionObserver(es => es.forEach(e => {
+      hiddenIO = e.isIntersecting ? Math.max(0, e.intersectionRect.top - e.boundingClientRect.top) : (e.boundingClientRect.top < 0 ? e.boundingClientRect.height : 0);
+      ask();
+    }), { threshold: steps }).observe(hero);
+  }
+  const set = () => {
+    raf = 0;
+    if (prefersReduced()) { h.style.removeProperty("--p"); return; }
+    /* the hero opens the page, so how far you have scrolled is how far the headline has travelled */
+    const c = copy.getBoundingClientRect(), r = h.getBoundingClientRect(), plate = $("#hero-plate");
+    const stacked = matchMedia("(max-width: 980px)").matches;
+    /* page scrolls itself: the headline is pinned, so the motion can take its time; in a stretched frame
+       it can't be pinned, so the motion is timed to play out before the headline leaves the screen */
+    const framed = scrollY < 1 && hiddenIO > 0;
+    const run = framed ? Math.max(120, r.bottom - c.top) * .9
+      : stacked ? (plate ? plate.offsetHeight * .6 : innerHeight * .6) : c.height - r.height;
+    const p = Math.max(scrollY, hiddenIO) / Math.max(1, run);
+    h.style.setProperty("--p", Math.min(1, Math.max(0, p)).toFixed(3));
+    copy.style.setProperty("--hp", stacked && !framed ? Math.min(1, Math.max(0, p)).toFixed(3) : "0");
+  };
+  const ask = () => { if (!raf) raf = requestAnimationFrame(set); };
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
+  matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", ask);
+  set();
+}
 function initPageUp() {
   const btn = $("#page-up"); if (!btn) return;
   const to = $(".page-up-to", btn);
@@ -889,8 +954,30 @@ function initHeaderTuck() {
     else if (dy < -6) head.classList.remove("is-tucked");
     if (Math.abs(dy) > 6 || y < head.offsetHeight) lastY = y;
   };
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  /* a jump from a link (nav, Top, All projects) keeps the bar still: no tucking while the page travels there */
+  let hold = 0;
+  document.addEventListener("click", e => {
+    if (!e.target.closest('a[href^="#"]')) return;
+    hold = Date.now() + 1600; head.classList.remove("is-tucked");
+  });
+  const held = () => { if (Date.now() < hold) { lastY = scrollY; head.classList.remove("is-tucked"); return true; } return false; };
+  addEventListener("scroll", () => { if (held()) return; if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   head.addEventListener("focusin", () => head.classList.remove("is-tucked"));
+}
+
+/* each nav link keeps the width it has when open, so the current one can open without moving the others */
+function initNavRoom() {
+  const nav = $(".chapters"); if (!nav) return;
+  const measure = () => {
+    const links = $$("a", nav);
+    links.forEach(a => { a.style.minWidth = ""; });
+    nav.classList.add("is-measuring");
+    const w = links.map(a => a.getBoundingClientRect().width);
+    nav.classList.remove("is-measuring");
+    links.forEach((a, k) => { a.style.minWidth = Math.ceil(w[k]) + "px"; });
+  };
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(measure);
+  addEventListener("resize", measure);
 }
 
 function initChapters() {
@@ -1694,6 +1781,8 @@ renderFilters();
 renderIndex();
 initChapters();
 initHeaderTuck();
+initNavRoom();
+initHeroTravel();
 initPageUp();
 weather = initWeather();   /* before the hero, which sets the first colour */
 nameFrame = initNameFrame();
