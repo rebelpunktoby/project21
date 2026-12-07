@@ -424,6 +424,9 @@ const DIM_SAT = {"a8-recording": 1.12, "baoshu-shigaa": 1.12, "birray": 0.73, "c
 function fillDialog(p) {
   dialog.style.setProperty("--accent", p.accent);
   dialog.style.setProperty("--dim-sat", DIM_SAT[p.slug] ?? 1);
+  /* the enquiry from the end of a project names that project in its subject */
+  const start = $("#d-start");
+  if (start) start.href = "mailto:admin@project21design.com?subject=" + encodeURIComponent(`Project enquiry · 項目諮詢 — ${p.title}`);
   dCat.innerHTML = pair(L.categories[p.category]);
   dTitle.textContent = p.title;
   dBar.textContent = p.title;
@@ -865,7 +868,7 @@ $$(".read").forEach(block => {
    Shows once you're a screen down; hidden while a project is open. */
 /* the hero headline's travel: 0 at the top of its column, 1 where it lands at the bottom */
 function initHeroTravel() {
-  const copy = $(".hero-copy"), h = $("#hero-title"); if (!copy || !h) return;
+  const copy = $(".hero-copy"), h = $("#hero-title"), hold = $(".hero-hold") || h; if (!copy || !h) return;
   let raf = 0, hiddenIO = 0;
   /* inside an app's preview frame the page itself may never scroll (the frame is stretched and the app scrolls);
      how much of the hero has left the real screen is then the only measure, so read that too */
@@ -881,7 +884,7 @@ function initHeroTravel() {
     raf = 0;
     if (prefersReduced()) { h.style.removeProperty("--p"); return; }
     /* the hero opens the page, so how far you have scrolled is how far the headline has travelled */
-    const c = copy.getBoundingClientRect(), r = h.getBoundingClientRect(), plate = $("#hero-plate");
+    const c = copy.getBoundingClientRect(), r = hold.getBoundingClientRect(), plate = $("#hero-plate");
     const stacked = matchMedia("(max-width: 980px)").matches;
     /* page scrolls itself: the headline is pinned, so the motion can take its time; in a stretched frame
        it can't be pinned, so the motion is timed to play out before the headline leaves the screen */

@@ -243,7 +243,7 @@ h1 .h-out { color: transparent; -webkit-text-stroke: max(1px, .022em) var(--ink)
    and fills with ink, and the 繁中 opens its spacing. --p (0 → 1) is set by site.js. */
 @media (prefers-reduced-motion: no-preference) and (min-width: 981px) {
   .hero-copy { align-self: stretch; justify-content: flex-start; }
-  .hero-copy h1 { position: sticky; top: calc(var(--bar) + clamp(1.4rem, 4vh, 2.6rem)); }
+  .hero-copy .hero-hold { position: sticky; top: calc(var(--bar) + clamp(1.4rem, 4vh, 2.6rem)); }
 }
 @media (prefers-reduced-motion: no-preference) {
   /* the three lines fan out at different speeds as you scroll: a diagonal cascade */
@@ -472,6 +472,28 @@ button.hero-frame:focus-visible { outline: 2px solid var(--seal); outline-offset
 @media (prefers-reduced-motion: no-preference) {
   .index .plate:hover .plate-frame img { transform: scale(calc(var(--z, 1) * 1.03)); }
 }
+
+/* =================================================================
+   SALES — who it is for up top, a way in at the end of every project, a last call before the footer
+   ================================================================= */
+.hero-lead { margin-top: clamp(1.2rem, 3vh, 2rem); max-width: 25rem; font-size: clamp(.86rem, 1vw, .95rem); line-height: 1.6; color: var(--ink); }
+.hero-lead .zh { display: block; margin-top: .3rem; font-size: .94em; letter-spacing: .06em; color: var(--muted); }
+@media (max-width: 980px) { .hero-lead { max-width: 22rem; } }
+
+.case-start { display: grid; gap: .35rem; align-content: start; color: var(--ink); text-decoration: none; }
+.case-start .start-mail { font-size: var(--t1, .86rem); border-bottom: 1px solid var(--line); justify-self: start; padding-bottom: .15rem; transition: border-color var(--t); }
+.case-start:hover .start-mail { border-bottom-color: var(--seal); }
+.case-start i { font-style: normal; color: var(--seal); }
+.case-track > .case-foot .case-start { padding: 1.4rem clamp(1.2rem, 3vw, 1.6rem); border-top: 1px solid var(--line); transition: background-color var(--t); }
+.case-track > .case-foot .case-start:hover { background: color-mix(in srgb, var(--paper) 100%, transparent); }
+
+.close-call { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 1rem 2rem;
+  margin: 0 var(--pad); padding: clamp(2.4rem, 6vw, 4.5rem) 0; border-top: 1px solid var(--line); }
+.close-line { font-size: clamp(1.5rem, 3.2vw, 2.6rem); letter-spacing: -.03em; line-height: 1.1; }
+.close-line [lang="zh-Hant"] { display: block; margin-top: .5rem; font-size: .45em; letter-spacing: .32em; color: var(--muted); }
+.close-mail { font-family: var(--mono); font-size: .85rem; letter-spacing: .04em; color: var(--ink); border-bottom: 1px solid var(--ink); padding: .5rem 0 .25rem; }
+.close-mail i { font-style: normal; color: var(--seal); }
+.close-mail:hover { color: var(--seal); border-bottom-color: var(--seal); }
 
 /* =================================================================
    PROJECT VIEW TYPE — one quiet scale, ratio 1.25 (a major third) from 11px,
