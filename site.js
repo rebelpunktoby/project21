@@ -475,7 +475,7 @@ function openProject(slug, trigger) {
   openedSlug = slug;
 
   const source = trigger && (trigger.closest(".plate")?.querySelector(".plate-frame")
-                          || (trigger.id === "hero-frame" ? trigger : null));
+                          || trigger.closest(".reel-tile"));
   if (!document.startViewTransition || prefersReduced() || !source || dialog.open) {
     showProject(p); return;
   }
@@ -790,8 +790,8 @@ dialog.addEventListener("close", () => {
   /* back to the project just left, in whichever Work view is showing. Opened from the
      hero and never moved: the hero gets the focus back as before. */
   let target = lastTrigger;
-  const fromHero = lastTrigger && lastTrigger.id === "hero-frame";
-  if (slug && (!fromHero || slug !== openedSlug)) {
+  const fromHero = lastTrigger && !!lastTrigger.closest?.(".reel");   /* opened from the hero reel: focus goes back to that tile */
+  if (slug && !(fromHero && slug === openedSlug)) {
     let el = null;
     if (fx.view === "flow" && fx.el) {
       const it = flowFocusSlug(slug, true); el = it && it.el;
@@ -878,34 +878,24 @@ $$(".read").forEach(block => {
    Shows once you're a screen down; hidden while a project is open. */
 /* the hero headline's travel: 0 at the top of its column, 1 where it lands at the bottom */
 function initHeroTravel() {
-  const copy = $(".hero-copy"), h = $("#hero-title"), hold = $(".hero-hold") || h; if (!copy || !h) return;
+  const hero = $(".hero"), h = $("#hero-title"), reel = $("#reel"); if (!hero || !h) return;
   let raf = 0, hiddenIO = 0;
   /* inside an app's preview frame the page itself may never scroll (the frame is stretched and the app scrolls);
-     how much of the hero has left the real screen is then the only measure, so read that too */
-  const hero = $(".hero");
-  if (hero && "IntersectionObserver" in window) {
+     how much of the hero has left the real screen is then the measure, so read that too */
+  const ask = () => { if (!raf) raf = requestAnimationFrame(set); };
+  if ("IntersectionObserver" in window) {
     const steps = Array.from({ length: 101 }, (_, k) => k / 100);
     new IntersectionObserver(es => es.forEach(e => {
       hiddenIO = e.isIntersecting ? Math.max(0, e.intersectionRect.top - e.boundingClientRect.top) : (e.boundingClientRect.top < 0 ? e.boundingClientRect.height : 0);
       ask();
     }), { threshold: steps }).observe(hero);
   }
-  const set = () => {
+  function set() {
     raf = 0;
-    if (prefersReduced()) { h.style.removeProperty("--p"); return; }
-    /* the hero opens the page, so how far you have scrolled is how far the headline has travelled */
-    const c = copy.getBoundingClientRect(), r = hold.getBoundingClientRect(), plate = $("#hero-plate");
-    const stacked = matchMedia("(max-width: 980px)").matches;
-    /* page scrolls itself: the headline is pinned, so the motion can take its time; in a stretched frame
-       it can't be pinned, so the motion is timed to play out before the headline leaves the screen */
-    const framed = scrollY < 1 && hiddenIO > 0;
-    const run = framed ? Math.max(120, r.bottom - c.top) * .9
-      : stacked ? (plate ? plate.offsetHeight * .6 : innerHeight * .6) : c.height - r.height;
-    const p = Math.max(scrollY, hiddenIO) / Math.max(1, run);
-    h.style.setProperty("--p", Math.min(1, Math.max(0, p)).toFixed(3));
-    copy.style.setProperty("--hp", stacked && !framed ? Math.min(1, Math.max(0, p)).toFixed(3) : "0");
-  };
-  const ask = () => { if (!raf) raf = requestAnimationFrame(set); };
+    if (prefersReduced()) { h.style.removeProperty("--p"); reel?.style.removeProperty("--p"); return; }
+    const p = Math.min(1, Math.max(0, Math.max(scrollY, hiddenIO) / Math.max(1, hero.offsetHeight * .6))).toFixed(3);
+    h.style.setProperty("--p", p); reel?.style.setProperty("--p", p);
+  }
   addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
   matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", ask);
   set();
@@ -1032,77 +1022,42 @@ function initChapters() {
 }
 
 /* ------------------------------------------------------------------ *
- * 10a. HERO SEQUENCE — six plates, one at a time. Each slowly drifts,
- * then crossfades; the tick under it runs in that project's accent.
- * Next image is loaded before the swap; pauses off-screen and in a
- * background tab; reduced motion keeps the first plate still.
+ * 10a. HERO REEL — the work in moving rows (see initHero below).
  * ------------------------------------------------------------------ */
-const HERO = [
-  ["kokoa", 19, "KOKOA chocolate packaging range"],
-  ["durreal", 7, "DURREAL gold durian packaging"],
-  ["sorelle", 1, "SORELLE haircare bottles"],
-  ["ethereal", 8, "ETHEREAL fragrance packaging in gold, blue and flame colourways"],
-  ["baoshu-shigaa", 3, "BAOSHU SIHGAA Traditional Craftsmanship poster"],
-  ["a8-recording", 5, "A8 RECORDING 2026 Working poster"]
-];
-const HERO_MS = 5600;
 
+/* The hero reel: three rows of the work sliding past in opposite directions (two on a phone).
+   Row a is the covers, rows b and c each project's strongest pieces, all in small reel/ copies (~17KB);
+   each set appears twice so the loop never shows a seam. Hovering or focusing a row holds it; a tile opens
+   its project and lights its name in the frame. Reduced motion: still rows you can scroll by hand. */
+const REEL = {"a8-recording":{"a":[587,440],"b":[330,440],"c":[330,440]},"baoshu-shigaa":{"a":[587,440],"b":[330,440],"c":[330,440]},"birray":{"a":[587,440],"b":[330,440],"c":[330,440]},"chronomist":{"a":[587,440],"b":[782,440],"c":[330,440]},"durreal":{"a":[587,440],"b":[330,440],"c":[782,440]},"elia-k":{"a":[587,440],"b":[782,440],"c":[782,440]},"ethereal":{"a":[587,440],"b":[330,440],"c":[330,440]},"jiajia-cafe":{"a":[587,440],"b":[615,440],"c":[330,440]},"kokoa":{"a":[587,440],"b":[330,440],"c":[330,440]},"nice-day":{"a":[587,440],"b":[330,440],"c":[330,440]},"sorelle":{"a":[587,440],"b":[330,440],"c":[318,440]},"tamkoko":{"a":[587,440],"b":[330,440],"c":[330,440]},"white-and-white":{"a":[587,440],"b":[782,440],"c":[782,440]},"zoom-nature":{"a":[587,440],"b":[330,440],"c":[330,440]}};
 function initHero() {
-  /* the image itself is the button; the name frame's lit name says which project it is */
-  const frame = $("#hero-frame"), tick = $("#hero-tick"), open = frame;
-  if (!frame) return;
-  const project = slug => PROJECTS.find(p => p.slug === slug);
-  const setCaption = slug => {
-    const p = project(slug);
-    weather.set(slug);
-    nameFrame.mark(slug);
-    open.dataset.slug = slug;
-    open.setAttribute("aria-label", `${L.openProject}: ${p.title}`);
-    $("#hero-plate").closest(".hero").style.setProperty("--hero-accent", p.accent);
+  const reel = $("#reel"); if (!reel) return;
+  const order = { a: PROJECTS.map(p => p.slug), b: null, c: null };
+  /* the lower rows run in their own order, so the same project never stacks in a column */
+  const shift = (arr, k) => arr.slice(k).concat(arr.slice(0, k));
+  order.b = shift(order.a, 5).reverse(); order.c = shift(order.a, 9);
+  const tile = (slug, set, dup) => {
+    const p = PROJECTS.find(x => x.slug === slug), r = REEL[slug] && REEL[slug][set]; if (!p || !r) return "";
+    return `<button class="reel-tile" type="button" data-slug="${slug}" style="--accent:${p.accent};--w:${r[0]};--h:${r[1]}"`
+      + (dup ? ` tabindex="-1" aria-hidden="true"` : ` aria-label="${esc(L.openProject + ": " + p.title)}"`) + `>`
+      + `<img src="./reel/${slug}-${set}.webp" width="${r[0]}" height="${r[1]}" alt="" loading="lazy" decoding="async"></button>`;
   };
-  open.addEventListener("click", () => openProject(open.dataset.slug, open));
-  setCaption(HERO[0][0]);
-  if (prefersReduced()) return;
-
-  root.style.setProperty("--hero-ms", HERO_MS + "ms");
-  let i = 0, timer = null, visible = true, busy = false;
-  const layers = [frame.querySelector("img")];
-  layers[0].classList.add("is-first");
-
-  const run = () => { tick.classList.remove("is-running"); void tick.offsetWidth; tick.classList.add("is-running"); };
-  const advance = () => {
-    if (busy) return;
-    busy = true;
-    const n = (i + 1) % HERO.length;
-    const [slug, num, alt] = HERO[n];
-    let img = layers[n];
-    const show = () => {
-      const prev = layers[i];
-      prev.classList.remove("is-on", "is-first");
-      prev.classList.add("was-on");
-      setTimeout(() => prev.classList.remove("was-on"), 1000);   /* after the wipe */
-      void img.offsetWidth;                 /* restart the animations */
-      img.classList.add("is-on");
-      setCaption(slug);
-      i = n; busy = false; run();
-    };
-    if (img) { show(); return; }
-    img = new Image();
-    img.decoding = "async"; img.alt = alt + ", by PROJECT21";
-    img.src = src(slug, num);
-    layers[n] = img;
-    frame.appendChild(img);
-    (img.decode ? img.decode() : Promise.resolve()).then(show, () => { layers[n] = null; img.remove(); busy = false; });
-  };
-  const start = () => { if (!timer && visible && !document.hidden) { run(); timer = setInterval(advance, HERO_MS); } };
-  const stop  = () => { clearInterval(timer); timer = null; tick.classList.remove("is-running"); };
-
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); })
-      .observe($("#hero-plate"));
-  }
-  document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
-  start();
+  $$(".reel-row", reel).forEach((row, k) => {
+    const set = row.dataset.set, list = order[set].filter(s => REEL[s]);
+    const once = list.map(s => tile(s, set, false)).join(""), twice = list.map(s => tile(s, set, true)).join("");
+    row.innerHTML = `<div class="reel-track" style="--n:${list.length}">${once}${twice}</div>`;
+    row.classList.add(k % 2 ? "is-rtl" : "is-ltr");
+  });
+  /* the first row's first tiles load at once, so the hero never opens empty */
+  $$(".reel-row:first-child .reel-tile img", reel).slice(0, 5).forEach(i => { i.loading = "eager"; });
+  const light = slug => { weather.set(slug); nameFrame.mark(slug); };
+  reel.addEventListener("click", e => { const t = e.target.closest(".reel-tile"); if (t) openProject(t.dataset.slug, t); });
+  reel.addEventListener("pointerover", e => { const t = e.target.closest(".reel-tile"); if (t) light(t.dataset.slug); });
+  reel.addEventListener("focusin", e => { const t = e.target.closest(".reel-tile"); if (t) light(t.dataset.slug); });
+  light(PROJECTS[0].slug);
+  /* rows stop drawing while the hero is off screen */
+  if ("IntersectionObserver" in window)
+    new IntersectionObserver(([en]) => reel.classList.toggle("is-off", !en.isIntersecting)).observe(reel);
 }
 
 /* cursor cue: on fine pointers the "Open" label follows the cursor inside
@@ -1756,7 +1711,7 @@ const prefersReduced = () =>
 function watchImages(scope) {
   $$("img", scope).forEach(img => {
     img.addEventListener("error", () => {
-      const holder = img.closest(".plate-frame, .seq, .pair-cell, .hero-plate");
+      const holder = img.closest(".plate-frame, .seq, .pair-cell");
       if (holder) holder.classList.add("image-error");
     }, { once: true });
   });
