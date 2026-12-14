@@ -257,21 +257,52 @@ const CHAPTER = {
                 line: { en: "Identity for a music studio, and studies of our own: where a new graphic language gets tried first.",
                         zh: "為音樂工作室做的識別，與我們自己的研究：新的圖像語言，先在這裡試。" } }
 };
-function plateHTML(p, eager, lead) {
-  const cov = sheet(p.slug).find(x => x.n === p.cover);
+/* The grid opens on each project's fullest piece at its own shape (upright or wide), with the title plate
+   pinned to it like a specimen label, so a phone shows the work itself, not a name on an empty field. */
+const SHOW = {
+  "chronomist": [5, 1920, 1080], "sorelle": [20, 1733, 2400], "ethereal": [8, 1800, 2400], "elia-k": [7, 1920, 1080],
+  "birray": [4, 1200, 1600], "nice-day": [13, 1200, 1600], "tamkoko": [20, 1200, 1600], "durreal": [4, 1920, 1080],
+  "white-and-white": [17, 1200, 675], "baoshu-shigaa": [7, 1200, 1600], "a8-recording": [3, 1200, 1600], "zoom-nature": [1, 1200, 1600]
+};
+const isLand = slug => { const s = SHOW[slug]; return !s || s[1] > s[2]; };
+function plateHTML(p, eager, lead, place) {
   const label = `${L.openProject}: ${p.title}`;
-  /* a chapter's lead opens on its fullest, most colourful piece instead of the title plate */
+  const s = SHOW[p.slug], land = lead || isLand(p.slug);
+  const load = `loading="${eager ? "eager" : "lazy"}" decoding="async"`;
   const img = lead
-    ? `<img src="./lead/${p.slug}-1600.webp" srcset="./lead/${p.slug}-800.webp 800w, ./lead/${p.slug}-1600.webp 1600w" sizes="(min-width: 1000px) 64vw, 100vw" width="1600" height="1000" alt="${esc(p.title)} — the range in use, brand identity by PROJECT21" loading="${eager ? "eager" : "lazy"}" decoding="async">`
-    : `<img ${coverAttrs(p, cov)} alt="${esc(p.title)} — title plate, brand identity by PROJECT21" loading="${eager ? "eager" : "lazy"}" decoding="async">`;
-  return `<button class="plate rise${lead ? " plate--lead" : ""}" type="button" data-slug="${p.slug}" style="--accent:${p.accent}${lead ? "" : zoomVars(p.slug)}" aria-label="${esc(label)}">
+    ? `<img class="plate-img" src="./lead/${p.slug}-1600.webp" srcset="./lead/${p.slug}-800.webp 800w, ./lead/${p.slug}-1600.webp 1600w" sizes="(min-width: 1000px) 64vw, 100vw" width="1600" height="1000" alt="${esc(p.title)} — the range in use, brand identity by PROJECT21" ${load}>`
+    : `<img class="plate-img" src="./show/${p.slug}-900.webp" srcset="./show/${p.slug}-900.webp 900w, ./show/${p.slug}-1200.webp 1200w" sizes="${land ? "(min-width: 1000px) 56vw" : "(min-width: 1000px) 40vw"}, (min-width: 621px) ${land ? "92vw" : "46vw"}, 100vw" width="${s[1]}" height="${s[2]}" alt="${esc(p.title)} — brand identity by PROJECT21" ${load}>`;
+  const ar = lead ? "16 / 10" : `${s[1]} / ${s[2]}`;
+  const pl = place ? `;--gc:${place.gc};--mt:${place.mt}` : "";
+  return `<button class="plate rise ${land ? "plate--land" : "plate--port"}${lead ? " plate--lead" : ""}${place && place.right ? " is-right" : ""}" type="button" data-slug="${p.slug}" data-show="${lead ? 0 : s[0]}" style="--accent:${p.accent};--ar:${ar}${pl}" aria-label="${esc(label)}">
   <span class="plate-frame">
     ${img}
+    <span class="plate-tag" style="${zoomVars(p.slug).slice(1)}"><img src="./tags/${p.slug}.webp" width="400" height="300" alt="" loading="lazy" decoding="async"></span>
     <span class="plate-cue" aria-hidden="true">Open <span lang="zh-Hant">開啟</span></span>
   </span>
   <span class="plate-foot"><span class="plate-name">${esc(p.title)}</span><span class="plate-scope">${pair(p.scope)}</span></span>
 </button>`;
 }
+/* desktop placement, two to a row by shape: wide 7 + upright 5, two uprights 5 + 5 with air between,
+   two wides 6 + 6; the second of each pair drops and carries its caption on the right */
+function placeRow(list) {
+  const out = []; let flip = false;
+  for (let i = 0; i < list.length; i += 2) {
+    const a = list[i], b = list[i + 1];
+    const la = isLand(a.slug), lb = b && isLand(b.slug);
+    const drop = "clamp(3rem, 7vw, 6.5rem)";
+    if (!b) { out.push({ gc: la ? "3 / span 8" : (flip ? "2 / span 5" : "7 / span 5"), mt: "0", right: !la && !flip }); break; }
+    let ga, gb;
+    if (la && lb) { ga = "1 / span 6"; gb = "7 / span 6"; }
+    else if (la) { ga = "1 / span 7"; gb = "8 / span 5"; }
+    else if (lb) { ga = "1 / span 5"; gb = "6 / span 7"; }
+    else { ga = flip ? "2 / span 5" : "1 / span 5"; gb = flip ? "8 / span 5" : "7 / span 5"; }
+    out.push({ gc: ga, mt: "0", right: false }, { gc: gb, mt: drop, right: true });
+    flip = !flip;
+  }
+  return out;
+}
+
 function renderIndex() {
   const list = visibleProjects();
   const cats = CATEGORIES.filter(c => list.some(p => p.category === c));
@@ -293,7 +324,7 @@ function renderIndex() {
     ${lead ? plateHTML(lead, eagerLead, true) : ""}
     <p class="wk-line">${esc(ch.line.en)} <span class="zh" lang="zh-Hant">${esc(ch.line.zh)}</span></p>
   </div>
-  <div class="index-grid">${rest.map((p, i) => plateHTML(p, eagerLead && !lead && i < 2, false)).join("")}</div>
+  <div class="index-grid">${(pl => rest.map((p, i) => plateHTML(p, eagerLead && !lead && i < 2, false, pl[i])).join(""))(placeRow(rest))}</div>
 </section>${brk}`;
   }).join("");
 
@@ -1199,7 +1230,7 @@ function initPeek(scope) {
       if (el.dataset.peeked) return;
       el.dataset.peeked = "1";
       const p = PROJECTS.find(x => x.slug === el.dataset.slug);
-      const n = p.cover === 1 ? 2 : 1;
+      const skip = [p.cover, +el.dataset.show], n = [1, 2, 3].find(k => !skip.includes(k));
       const img = new Image();
       img.className = "plate-peek"; img.alt = ""; img.decoding = "async";
       img.src = src(p.slug, n);

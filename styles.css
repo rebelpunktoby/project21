@@ -20,9 +20,9 @@
   --gap: clamp(1rem, 2vw, 2rem);
   --bar: 3.5rem;
 
-  --sans: "Helvetica Neue", Helvetica, "PingFang TC", "Noto Sans TC",
+  --sans: "P21 Text", "Helvetica Neue", Helvetica, "PingFang TC", "Noto Sans TC",
           "Microsoft JhengHei", Arial, sans-serif;
-  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
+  --mono: "P21 Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
           "PingFang TC", "Noto Sans TC", monospace;
   --zh:   "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei",
           "Helvetica Neue", Helvetica, sans-serif;
@@ -30,6 +30,14 @@
   --t: .45s cubic-bezier(.22, .68, .28, 1);
 }
 
+/* the studio's own text faces, self-hosted and cut to Latin (Chinese falls through to the system's PingFang / Noto):
+   Instrument Sans for reading, DM Mono for labels. Both SIL OFL, licences beside the files. */
+@font-face { font-family: "P21 Text"; font-weight: 400 700; font-style: normal; font-display: swap;
+  src: url("./fonts/instrument-sans-var.woff2") format("woff2"); }
+@font-face { font-family: "P21 Mono"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("./fonts/dm-mono-400.woff2") format("woff2"); }
+@font-face { font-family: "P21 Mono"; font-weight: 500 700; font-style: normal; font-display: swap;
+  src: url("./fonts/dm-mono-500.woff2") format("woff2"); }
 * { box-sizing: border-box; }
 /* reading comfort: balanced headings, no lone last words in running text,
    Chinese kept from breaking before closing punctuation or small kana-like marks */
@@ -314,7 +322,7 @@ h1 .zh {
 .plate-peek {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; opacity: 0; transition: opacity .55s ease, transform .9s cubic-bezier(.2,.75,.15,1);
-  transform: scale(1.03);
+  transform: scale(1.03); z-index: 1;
 }
 .plate:hover .plate-peek.is-ready, .plate:focus-visible .plate-peek.is-ready { opacity: 1; transform: scale(1); }
 
@@ -461,40 +469,42 @@ h1 .h-out::after {
 .plate-name { font-size: clamp(1rem, 1.25vw, 1.25rem); letter-spacing: -.02em; }
 .plate-scope { font-size: .7rem; }
 @media (min-width: 1000px) {
-  .index-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: clamp(2.2rem, 3.6vw, 3.6rem); align-items: start; }
-  /* four beats, no plate narrower than 5 of 12 columns: wider + smaller dropped beside it with a column of air, then mirrored */
-  .plate:nth-child(4n+1) { grid-column: 1 / span 6; }
-  .plate:nth-child(4n+2) { grid-column: 8 / span 5; margin-top: clamp(3rem, 7vw, 6.5rem); }
-  .plate:nth-child(4n+3) { grid-column: 1 / span 5; }
-  .plate:nth-child(4n+4) { grid-column: 7 / span 6; margin-top: clamp(2.5rem, 5vw, 5rem); }
-  .plate:nth-child(4n+1) .plate-name, .plate:nth-child(4n+4) .plate-name { font-size: clamp(1.3rem, 1.9vw, 1.9rem); }
+  /* placed two to a row by shape (site.js placeRow): wide 7 + upright 5, uprights 5 + 5, wides 6 + 6 */
+  .index-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: clamp(2.6rem, 4.5vw, 4.5rem); align-items: start; }
+  .index-grid .plate { grid-column: var(--gc, span 6); margin-top: var(--mt, 0); }
+  .index-grid .plate--land .plate-name { font-size: clamp(1.3rem, 1.9vw, 1.9rem); }
 }
 .plate-foot { justify-self: start; }
 @media (min-width: 621px) and (max-width: 999px) {
-  /* tablet: a two-thirds plate, then two side by side with the second dropped */
+  /* tablet: wide pieces across the full measure, upright ones two side by side, the second dropped */
   .index-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 3.2rem; column-gap: var(--gap); align-items: start; }
-  .plate { grid-column: span 3; }
-  .plate:nth-child(3n+1) { grid-column: 1 / span 4; }
-  .plate:nth-child(6n+4) { grid-column: 3 / span 4; }
-  .plate:nth-child(3n) { margin-top: 3rem; }
+  .index-grid .plate--port { grid-column: span 3; }
+  .index-grid .plate--land { grid-column: 1 / -1; }
+  .index-grid .plate--port.is-right { margin-top: 3rem; }
 }
 @media (max-width: 620px) {
-  /* phone: one plate edge to edge, then two narrower ones stepping left and right */
+  /* phone: every piece edge to edge at its own shape, as large as the screen allows */
   .index-grid { gap: 2.6rem; }
-  .plate:nth-child(3n+1) .plate-frame { margin-inline: calc(var(--pad) * -1); }
-  .plate:nth-child(3n+2) { width: 84%; }
-  .plate:nth-child(3n) { width: 84%; justify-self: end; }
+  .plate .plate-frame { margin-inline: calc(var(--pad) * -1); }
+  .plate-foot { margin-top: -.1rem; }
 }
-/* captions zigzag with the plates: a plate hung right carries its words on the right */
-@media (min-width: 1000px) {
-  .index .plate:is(:nth-child(4n+2), :nth-child(4n+4)) .plate-foot { justify-self: end; text-align: right; }
+/* captions follow the side a piece hangs on */
+.index .plate.is-right .plate-foot { justify-self: end; text-align: right; }
+
+/* the frame takes the piece's own shape; the title plate rides on it as a small pinned label */
+.index .plate-frame { aspect-ratio: var(--ar, 4 / 3); background: color-mix(in srgb, var(--accent) 12%, var(--paper-2)); }
+.index .plate-frame > .plate-img { object-fit: cover; }
+.plate-tag {
+  position: absolute; left: clamp(.6rem, 1.4vw, 1.1rem); bottom: clamp(.6rem, 1.4vw, 1.1rem); z-index: 2;
+  width: clamp(5.4rem, 24%, 10.5rem); aspect-ratio: 4 / 3; overflow: hidden;
+  background: var(--paper-2); outline: 3px solid var(--paper);
+  box-shadow: 0 14px 30px -14px rgba(19, 19, 16, .55);
+  transition: transform .55s cubic-bezier(.2,.75,.15,1);
 }
-@media (min-width: 621px) and (max-width: 999px) {
-  .index .plate:is(:nth-child(3n), :nth-child(6n+4)) .plate-foot { justify-self: end; text-align: right; }
-}
-@media (max-width: 620px) {
-  .index .plate:is(:nth-child(3n)) .plate-foot { justify-self: end; text-align: right; }
-}
+.plate.is-right .plate-tag { left: auto; right: clamp(.6rem, 1.4vw, 1.1rem); }
+.plate-tag img { width: 100%; height: 100%; object-fit: contain; }
+.plate:hover .plate-tag, .plate:focus-visible .plate-tag { transform: translateY(-.35rem); }
+.plate--lead .plate-tag { width: clamp(6.5rem, 20%, 12rem); }
 /* ---------- WORK IN CHAPTERS --------------------------------------
    Each category is a chapter with its own ground: a low tint of its lead colour plus grain,
    held still (sticky) while you are inside the chapter, so the colour feels locked to it.
@@ -546,7 +556,7 @@ body:has(.site-header:not(.is-tucked)) .wk-tag { translate: 0 var(--bar); }
 .wk-open--none .wk-line { max-width: 40ch; text-wrap: balance; }
 .plate--lead .plate-name { font-size: clamp(1.5rem, 2.6vw, 2.5rem) !important; }
 .plate--lead .plate-frame { aspect-ratio: 16 / 10; }
-.plate--lead .plate-frame img { object-fit: cover; }
+.plate--lead .plate-frame > .plate-img { object-fit: cover; }
 @media (min-width: 1000px) {
   .wk-open { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .wk-open--right .plate--lead { grid-column: 1 / span 8; }
@@ -555,9 +565,6 @@ body:has(.site-header:not(.is-tucked)) .wk-tag { translate: 0 var(--bar); }
   .wk-open--left  .wk-line { grid-column: 1 / span 3; grid-row: 1; text-align: right; justify-self: end; }
   .wk-open--left  .plate--lead .plate-foot { justify-self: end; text-align: right; }
   .wk-open--none  .wk-line { grid-column: 1 / span 6; }
-  /* the coda: two pieces, looser and smaller, offset */
-  .wk-ch--experiment .index-grid .plate:nth-child(1) { grid-column: 2 / span 5; }
-  .wk-ch--experiment .index-grid .plate:nth-child(2) { grid-column: 8 / span 4; margin-top: clamp(4rem, 9vw, 8rem); }
 }
 @media (max-width: 999px) { .wk-line { max-width: 40ch; } }
 
