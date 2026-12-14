@@ -184,6 +184,11 @@ let lastTrigger = null;   // element to restore focus to on close
 let openedSlug = null;    // project the dialog was opened on (Prev/Next may move away from it)
 
 const $  = (s, r = document) => r.querySelector(s);
+/* The scroll position, read once per scroll event before anything writes: per-frame handlers use SY instead of
+   reading scrollY inside their own frame (which forces a layout when another handler has just written a style).
+   Registered first, so it runs before every other scroll listener. */
+let SY = window.scrollY;
+addEventListener("scroll", () => { SY = window.scrollY; }, { passive: true });
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
 const CATEGORIES = ["consumer", "food", "experiment"];
@@ -876,6 +881,27 @@ $$(".read").forEach(block => {
    of the section you're in (Work, Studio …), named on the button so you know
    where it goes. Near a section's top already, it goes to the page top.
    Shows once you're a screen down; hidden while a project is open. */
+/* Page geometry, measured once and again only when the page changes size (fonts, images, filters, resize):
+   scroll handlers read these numbers instead of asking the browser for layout on every frame. */
+const geo = (() => {
+  const tops = new Map(); let heights = new Map(), dirty = true;
+  const measure = () => {
+    tops.clear(); heights = new Map();
+    $$("main section.chapter[id], .hero, body > footer").forEach(el => {
+      const r = el.getBoundingClientRect(); tops.set(el, r.top + scrollY); heights.set(el, r.height);
+    });
+    dirty = false;
+  };
+  const mark = () => { dirty = true; };
+  if ("ResizeObserver" in window) new ResizeObserver(mark).observe(document.body);
+  addEventListener("resize", mark); addEventListener("load", mark);
+  return {
+    top: el => { if (dirty || !tops.has(el)) measure(); return tops.get(el); },
+    height: el => { if (dirty || !heights.has(el)) measure(); return heights.get(el); },
+    mark
+  };
+})();
+
 /* the hero headline's travel: 0 at the top of its column, 1 where it lands at the bottom */
 function initHeroTravel() {
   const hero = $(".hero"), h = $("#hero-title"), reel = $("#reel"); if (!hero || !h) return;
@@ -884,17 +910,24 @@ function initHeroTravel() {
      how much of the hero has left the real screen is then the measure, so read that too */
   const ask = () => { if (!raf) raf = requestAnimationFrame(set); };
   if ("IntersectionObserver" in window) {
-    const steps = Array.from({ length: 101 }, (_, k) => k / 100);
+    const steps = Array.from({ length: 51 }, (_, k) => k / 50);
     new IntersectionObserver(es => es.forEach(e => {
       hiddenIO = e.isIntersecting ? Math.max(0, e.intersectionRect.top - e.boundingClientRect.top) : (e.boundingClientRect.top < 0 ? e.boundingClientRect.height : 0);
       ask();
     }), { threshold: steps }).observe(hero);
   }
+  const tracks = () => $$(".reel-track", reel || document);
+  let last = -1;
   function set() {
     raf = 0;
-    if (prefersReduced()) { h.style.removeProperty("--p"); reel?.style.removeProperty("--p"); return; }
-    const p = Math.min(1, Math.max(0, Math.max(scrollY, hiddenIO) / Math.max(1, hero.offsetHeight * .6))).toFixed(3);
-    h.style.setProperty("--p", p); reel?.style.setProperty("--p", p);
+    if (prefersReduced()) { h.style.removeProperty("--p"); tracks().forEach(t => { t.style.translate = ""; }); last = -1; return; }
+    const p = Math.min(1, Math.max(0, Math.max(SY, hiddenIO) / Math.max(1, geo.height(hero) * .6)));
+    const q = Math.round(p * 1000) / 1000;
+    if (q === last) return;                       /* past the hero, or no change: nothing to write */
+    last = q;
+    h.style.setProperty("--p", q);
+    /* each row is pushed along its own direction; written on the three tracks only, not inherited by every tile */
+    tracks().forEach(t => { t.style.translate = `${(t.parentElement.classList.contains("is-rtl") ? 1 : -1) * q * 14}vw 0`; });
   }
   addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
   matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", ask);
@@ -915,15 +948,16 @@ function initPageUp() {
   let target = "top", ticking = false;
   const update = () => {
     ticking = false;
-    const y = scrollY, vh = innerHeight;
-    const foot = $("body > footer"), fr = foot && foot.getBoundingClientRect();
+    const y = SY, vh = innerHeight;
+    const foot = $("body > footer"), ft = foot ? geo.top(foot) - y : Infinity;
     const show = y > vh * .9 && !document.body.classList.contains("dialog-open")
-      && !(fr && fr.top < vh - 10);                         /* the footer has its own Top link */
-    btn.hidden = !show; if (!show) return;
+      && !(ft < vh - 10);                                   /* the footer has its own Top link */
+    if (btn.hidden !== !show) btn.hidden = !show;
+    if (!show) return;
     let cur = null;
-    for (const s of chapters) if (s.getBoundingClientRect().top <= vh * .35) cur = s;
+    for (const s of chapters) if (geo.top(s) - y <= vh * .35) cur = s;
     /* already near its top → the page top instead */
-    const t = cur && cur.getBoundingClientRect().top < -vh * .6 ? cur : "top";
+    const t = cur && geo.top(cur) - y < -vh * .6 ? cur : "top";
     if (t !== target) {
       target = t;
       const n = NAMES.get(t);
@@ -951,7 +985,7 @@ function initHeaderTuck() {
   let lastY = scrollY, ticking = false;
   const update = () => {
     ticking = false;
-    const y = scrollY, dy = y - lastY;
+    const y = SY, dy = y - lastY;
     if (!mq.matches || y < head.offsetHeight) head.classList.remove("is-tucked");
     else if (dy > 6) head.classList.add("is-tucked");
     else if (dy < -6) head.classList.remove("is-tucked");
@@ -1010,9 +1044,14 @@ function initChapters() {
 
   const progress = $("#chapter-progress");
   let ticking = false;
+  /* the page's height is measured when it changes, not on every frame */
+  let max = 0;
+  const measureMax = () => { max = document.documentElement.scrollHeight - innerHeight; };
+  measureMax();
+  if ("ResizeObserver" in window) new ResizeObserver(() => { measureMax(); update(); }).observe(document.body);
+  addEventListener("resize", measureMax);
   const update = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    progress.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+    progress.style.transform = `scaleX(${max > 0 ? Math.min(1, SY / max) : 0})`;
     ticking = false;
   };
   addEventListener("scroll", () => {
@@ -1052,8 +1091,18 @@ function initHero() {
   $$(".reel-row:first-child .reel-tile img", reel).slice(0, 5).forEach(i => { i.loading = "eager"; });
   const light = slug => { weather.set(slug); nameFrame.mark(slug); };
   reel.addEventListener("click", e => { const t = e.target.closest(".reel-tile"); if (t) openProject(t.dataset.slug, t); });
-  reel.addEventListener("pointerover", e => { const t = e.target.closest(".reel-tile"); if (t) light(t.dataset.slug); });
-  reel.addEventListener("focusin", e => { const t = e.target.closest(".reel-tile"); if (t) light(t.dataset.slug); });
+  /* only a real move of the pointer lights a project, and only after it rests on a tile for a moment:
+     tiles sliding under a still cursor must not repaint the page's colour again and again */
+  let lit = "", dwell = 0, px = -1, py = -1;
+  reel.addEventListener("pointermove", e => {
+    if (e.clientX === px && e.clientY === py) return;          /* Chrome's synthetic moves as tiles slide under a still pointer */
+    px = e.clientX; py = e.clientY;
+    const t = e.target.closest(".reel-tile"); if (!t || t.dataset.slug === lit) return;
+    clearTimeout(dwell);
+    dwell = setTimeout(() => { lit = t.dataset.slug; light(lit); }, 220);
+  }, { passive: true });
+  reel.addEventListener("pointerleave", () => clearTimeout(dwell));
+  reel.addEventListener("focusin", e => { const t = e.target.closest(".reel-tile"); if (t && t.dataset.slug !== lit) { lit = t.dataset.slug; light(lit); } });
   light(PROJECTS[0].slug);
   /* rows stop drawing while the hero is off screen */
   if ("IntersectionObserver" in window)
@@ -1105,15 +1154,26 @@ const KAL_N = 8, KAL_FADE = 700;
 
 /* rotation is a function of scroll position, shared by the background
    and the band, so the band continues the turn the background began */
-const kalRot = () => scrollY * 0.0005;
+const kalRot = () => SY * 0.0005;
 
 /* paint one kaleidoscope. scale: canvas pixels per CSS pixel (the
    background uses ¼, which also softens it). lens: dark radial fall-off
    (the band). Returns true while a source crossfade is still running. */
+/* each canvas's size, measured when it changes rather than on every frame it draws */
+const cvSizes = new WeakMap();
+const cvRO = "ResizeObserver" in window ? new ResizeObserver(es => es.forEach(e => {
+  const b = e.contentBoxSize && e.contentBoxSize[0];
+  cvSizes.set(e.target, b ? [Math.round(b.inlineSize), Math.round(b.blockSize)] : [e.target.clientWidth, e.target.clientHeight]);
+})) : null;
+function cvSize(cv) {
+  let s = cvSizes.get(cv);
+  if (!s) { s = [cv.clientWidth, cv.clientHeight]; cvSizes.set(cv, s); cvRO && cvRO.observe(cv); }
+  return s;
+}
 function kaleidoPaint(cv, now, { scale, p, lens, img: only, rot: rotOverride }) {
   if (!cv || !(only || kal.img)) return false;
   const ctx = cv.getContext("2d");
-  const w = cv.clientWidth, h = cv.clientHeight;
+  const [w, h] = cvSize(cv);
   const W = Math.max(1, Math.round(w * scale)), H = Math.max(1, Math.round(h * scale));
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -1164,7 +1224,7 @@ function kaleidoDraw(now) {
 /* the background — the focused project's dimension behind Work */
 const dim = { visible: false, raf: 0 };
 function dimDraw(now) {
-  const p = .5 + Math.sin(scrollY * 0.0004) * .3;          /* the sampled region breathes with scroll */
+  const p = .5 + Math.sin(SY * 0.0004) * .3;          /* the sampled region breathes with scroll */
   const more = kaleidoPaint($("#dim-canvas"), now, { scale: .25, p, lens: false });
   if (more) dim.raf = requestAnimationFrame(dimDraw);
   else { dim.raf = 0; dimSettle(); }
@@ -1225,7 +1285,9 @@ function initKaleido() {
         kaleidoDraw(performance.now());
       }
     }, { rootMargin: "10% 0px" }).observe(band);
-    addEventListener("scroll", update, { passive: true });
+    let tick = 0;
+    const onScroll = () => { if (!kal.visible || tick) return; tick = requestAnimationFrame(() => { tick = 0; update(); }); };
+    addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", update, { passive: true });
     update();
   }, () => {});
@@ -1244,8 +1306,8 @@ function initDimensions() {
   let ticking = false, focused = null;
   const update = () => {
     ticking = false;
-    const r = work.getBoundingClientRect();
-    const inWork = fx.view === "grid" && r.top < innerHeight * .6 && r.bottom > innerHeight * .4;
+    const top = geo.top(work) - SY, bottom = top + geo.height(work);     /* cached: no layout read per frame */
+    const inWork = fx.view === "grid" && top < innerHeight * .6 && bottom > innerHeight * .4;
     if (inWork !== dim.visible) {
       dim.visible = inWork;
       cv.classList.toggle("is-on", inWork);
@@ -1485,7 +1547,7 @@ function fxLoop(t) {
   }
   if (front) flowFront(front);
   const p = .5 + Math.sin(t * .00017) * .3;
-  const more = kaleidoPaint(fx.cv, t, { scale: .5, p, lens: true, rot: t * .00009 + fx.q * .35 + scrollY * .0006 });
+  const more = kaleidoPaint(fx.cv, t, { scale: .5, p, lens: true, rot: t * .00009 + fx.q * .35 + SY * .0006 });
   if (!more && !kal.raf && !dim.raf) kal.prev = null;
   fx.raf = requestAnimationFrame(fxLoop);
 }
@@ -1521,105 +1583,90 @@ function initViews() {
 
 /* ------------------------------------------------------------------ *
  * 10g. NAME FRAME — the project names run clockwise round the hero.
- * One rounded-rectangle path (desktop) or two edge lines (phone). The
- * text is two exact laps long and stretched to fit (textLength), so
- * sliding it one lap via SMIL startOffset loops with no seam. SVG
- * animation only — no per-frame script. Paused off screen and in a
- * hidden tab; still under reduced motion. Decorative (aria-hidden).
+ * One straight lane per edge (desktop: an outer ring and a fainter inner
+ * one running the other way; phone: the top and bottom edges only).
+ * Each lane is turned to face outward and its strip of names slides
+ * forward by CSS transform, so the motion runs on the compositor with no
+ * per-frame layout. Paused off screen and in a hidden tab; still under
+ * reduced motion. Decorative (aria-hidden).
  * ------------------------------------------------------------------ */
 function initNameFrame() {
-  const svg = $("#name-frame"), hero = svg && svg.parentElement;
-  if (!svg) return nameFrame;
-  const NS = "http://www.w3.org/2000/svg", still = prefersReduced();
-  const LAP_S = 75, PHONE_PX_PER_S = 15;                    /* desktop: one lap in 75 s; phone: slower drift */
+  const box = $("#name-frame"), hero = box && box.parentElement;
+  if (!box) return nameFrame;
+  const still = prefersReduced();
+  const LAP_S = 75, PHONE_PX_PER_S = 15;                    /* desktop: about one lap in 75 s; phone: slower drift */
+  const CAP = 11;
   let current = null;
 
   const seq = () => PROJECTS.map(p =>
-    `<tspan class="nf-name" data-slug="${p.slug}">${esc(p.title)}</tspan><tspan class="nf-sep"> · </tspan>`).join("");
+    `<span class="nf-name" data-slug="${p.slug}">${esc(p.title)}</span><span class="nf-sep"> · </span>`).join("");
 
-  function measureCycle() {
-    const t = document.createElementNS(NS, "text");
-    t.innerHTML = seq(); svg.appendChild(t);
-    const len = t.getComputedTextLength(); t.remove(); return len;
+  /* one sequence's width, measured once per build */
+  function seqWidth() {
+    const t = document.createElement("div");
+    t.className = "nf-track"; t.style.cssText = "position:absolute;visibility:hidden;animation:none";
+    t.innerHTML = seq(); box.appendChild(t);
+    const wd = t.getBoundingClientRect().width; t.remove(); return wd;
   }
 
-  /* one closed or open path → a textPath that loops seamlessly along it */
-  /* dir +1: text travels along the path's direction; -1: against it */
-  function lane(id, d, P, cycle, dir, dur, cls = "") {
-    const k = Math.max(1, Math.round(P / cycle));             /* whole sequences per lap */
-    const lap = seq().repeat(k);
-    const anim = still ? "" :
-      `<animate attributeName="startOffset" from="${dir > 0 ? -P : 0}" to="${dir > 0 ? 0 : -P}" dur="${dur.toFixed(1)}s" begin="indefinite" repeatCount="indefinite"/>`;
-    return `<path id="${id}" d="${d}" fill="none"/>
-      <text class="${cls}"><textPath href="#${id}" textLength="${(2 * P).toFixed(1)}" lengthAdjust="spacing" startOffset="${dir > 0 ? -P : 0}">${lap}${lap}${anim}</textPath></text>`;
+  /* a lane: placed at (x, y), turned by deg, len long; its track holds two equal halves and slides one half */
+  function lane(x, y, deg, len, cyc, pxPerS, inner) {
+    const k = Math.max(1, Math.ceil(len / cyc));           /* sequences per half: a half always covers the lane */
+    const half = seq().repeat(k);
+    const dur = (k * cyc / pxPerS).toFixed(1);
+    return `<div class="nf-lane${inner ? " is-in" : ""}" style="width:${Math.round(len)}px;transform:translate(${Math.round(x)}px,${Math.round(y)}px) rotate(${deg}deg)">`
+      + `<div class="nf-track" style="--dur:${dur}s">${half}${half}</div></div>`;
+  }
+  /* four lanes round a rectangle whose glyph tops sit o px in from the hero's edges */
+  function ring(w, h, o, cyc, pxPerS, inner) {
+    const lw = w - 2 * (o + CAP), lh = h - 2 * (o + CAP);
+    return lane(o + CAP, o, 0, lw, cyc, pxPerS, inner)                 /* top: travels right   */
+      + lane(w - o, o + CAP, 90, lh, cyc, pxPerS, inner)               /* right: travels down  */
+      + lane(w - o - CAP, h - o, 180, lw, cyc, pxPerS, inner)          /* bottom: travels left */
+      + lane(o, h - o - CAP, 270, lh, cyc, pxPerS, inner);             /* left: travels up     */
   }
 
   function build() {
     const w = hero.clientWidth, h = hero.clientHeight;
     if (!w || !h) return;
-    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    const cycle = measureCycle(); if (!cycle) return;
-    const phone = w <= 620;
-    const ins = phone ? 7 : 14;                               /* glyphs sit outside the path, toward the edge */
-    const cap = 11;                                           /* ~cap height of the 10.5px mono */
+    const cyc = seqWidth(); if (!cyc) return;
+    const phone = w <= 620, ins = phone ? 7 : 14;
     let out = "";
     if (!phone) {
-      /* glyphs sit on the outer side of the path, so the path runs one cap-height in on
-         every edge: each ring's glyph band is the same distance from all four edges */
-      const x0 = ins + cap, y0 = ins + cap, x1 = w - ins - cap, y1 = h - ins - cap, r = 10;
-      const d = `M${x0 + r},${y0} H${x1 - r} A${r},${r} 0 0 1 ${x1},${y0 + r} V${y1 - r} A${r},${r} 0 0 1 ${x1 - r},${y1} H${x0 + r} A${r},${r} 0 0 1 ${x0},${y1 - r} V${y0 + r} A${r},${r} 0 0 1 ${x0 + r},${y0} Z`;
-      const P = 2 * (x1 - x0 + y1 - y0) - (8 - 2 * Math.PI) * r;
-      out = lane("nf-ring", d, P, cycle, +1, LAP_S);          /* path runs clockwise; text travels with it */
-      /* inner ring: one line-height in, running the other way, slower and fainter */
-      const g = cap + 5, ri = Math.max(4, r - 4);
-      const X0 = x0 + g, Y0 = y0 + g, X1 = x1 - g, Y1 = y1 - g;
+      const pxPerS = 2 * (w + h) / LAP_S;
+      out = ring(w, h, ins, cyc, pxPerS, false);
+      const g = CAP + 5;
       const cs = getComputedStyle(hero), room = Math.min(parseFloat(cs.paddingLeft), parseFloat(cs.paddingRight), parseFloat(cs.paddingTop));
-      if (room >= ins + g + cap + 4 && X1 - X0 > 200 && Y1 - Y0 > 200) {
-        const di = `M${X0 + ri},${Y0} H${X1 - ri} A${ri},${ri} 0 0 1 ${X1},${Y0 + ri} V${Y1 - ri} A${ri},${ri} 0 0 1 ${X1 - ri},${Y1} H${X0 + ri} A${ri},${ri} 0 0 1 ${X0},${Y1 - ri} V${Y0 + ri} A${ri},${ri} 0 0 1 ${X0 + ri},${Y0} Z`;
-        const Pi = 2 * (X1 - X0 + Y1 - Y0) - (8 - 2 * Math.PI) * ri;
-        out += lane("nf-ring-in", di, Pi, cycle, -1, LAP_S * 1.35, "nf-inner");
-      }
+      if (room >= ins + g + CAP + 4 && w - 2 * (ins + g) > 200 && h - 2 * (ins + g) > 200)
+        out += ring(w, h, ins + g, cyc, pxPerS / 1.35, true);
     } else {
-      const y0 = ins + cap, y1 = h - ins, x0 = ins, x1 = w - ins, P = x1 - x0;
-      /* two upright lines: top drifts right, bottom drifts left, slower than desktop */
-      out = ticker("nf-top", `M${x0},${y0} H${x1}`, cycle, +1, cycle / PHONE_PX_PER_S)
-          + ticker("nf-bot", `M${x0},${y1} H${x1}`, cycle, -1, cycle / PHONE_PX_PER_S);
+      /* two upright lines: the top drifts right, the bottom drifts left */
+      out = lane(ins, ins, 0, w - 2 * ins, cyc, PHONE_PX_PER_S, false)
+        + `<div class="nf-lane is-in-phone" style="width:${Math.round(w - 2 * ins)}px;transform:translate(${ins}px,${Math.round(h - ins - CAP)}px)">`
+        + `<div class="nf-track" style="--dur:${(Math.ceil((w - 2 * ins) / cyc) * cyc / PHONE_PX_PER_S).toFixed(1)}s;animation-direction:reverse">${seq().repeat(Math.ceil((w - 2 * ins) / cyc)).repeat(2)}</div></div>`;
     }
-    /* sheen: a soft band of the current picture's colour sweeps across the rings now and
-       then — no single name is singled out. Gradient in hero coordinates, so both rings
-       catch the same light. Reduced motion: plain grey text, no sheen. */
-    const sheen = still ? "" : `<defs><linearGradient id="nf-sheen" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${w}" y2="${h}">
-      <stop offset=".3" class="nf-s0"/><stop offset=".5" class="nf-s1"/><stop offset=".7" class="nf-s0"/>
-      <animateTransform attributeName="gradientTransform" type="translate" from="${-w} ${-h}" to="${w} ${h}" dur="15s" begin="indefinite" repeatCount="indefinite"/>
-    </linearGradient></defs>`;
-    svg.classList.toggle("has-sheen", !still);
-    svg.innerHTML = sheen + out;
-    /* animations inserted after load don't start on the document clock in Chrome: start them explicitly */
-    requestAnimationFrame(() => $$("animate, animateTransform", svg).forEach(a => { try { a.beginElement(); } catch (_) {} }));
+    box.innerHTML = out;
     if (current) mark(current);
-  }
-
-  /* an open line shorter than the name list: no stretching — two copies at natural
-     spacing slide by one copy's length, which loops seamlessly (the path clips the rest) */
-  function ticker(id, d, cycle, dir, dur) {
-    const anim = still ? "" :
-      `<animate attributeName="startOffset" from="${dir > 0 ? -cycle : 0}" to="${dir > 0 ? 0 : -cycle}" dur="${dur.toFixed(1)}s" begin="indefinite" repeatCount="indefinite"/>`;
-    return `<path id="${id}" d="${d}" fill="none"/>
-      <text><textPath href="#${id}" startOffset="${dir > 0 ? -cycle : 0}">${seq()}${seq()}${anim}</textPath></text>`;
   }
 
   function mark(slug) {
     current = slug;
     const p = PROJECTS.find(x => x.slug === slug);
-    if (p) svg.style.setProperty("--nf-accent", p.accent);
+    if (p) box.style.setProperty("--nf-accent", p.accent);
+    $$(".nf-name.is-mark", box).forEach(el => el.classList.remove("is-mark"));
+    $$(`.nf-name[data-slug="${slug}"]`, box).forEach(el => el.classList.add("is-mark"));
   }
 
   build();
-  let rt = 0;
-  new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(build, 150); }).observe(hero);
+  let rt = 0, lastW = hero.clientWidth, lastH = hero.clientHeight;
+  new ResizeObserver(() => {
+    const w = hero.clientWidth, h = hero.clientHeight;
+    if (Math.abs(w - lastW) < 2 && Math.abs(h - lastH) < 2) return;
+    lastW = w; lastH = h; clearTimeout(rt); rt = setTimeout(build, 150);
+  }).observe(hero);
   if (!still) {
     let onScreen = true;
-    const sync = () => (onScreen && !document.hidden) ? svg.unpauseAnimations() : svg.pauseAnimations();
+    const sync = () => box.classList.toggle("is-paused", !(onScreen && !document.hidden));
     new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(hero);
     document.addEventListener("visibilitychange", sync);
   }
@@ -1646,11 +1693,10 @@ function initWeather() {
     const i = PROJECTS.findIndex(x => x.slug === s); if (i < 0) return;
     slug = s;
     const next = PROJECTS[(i + 1) % PROJECTS.length];
-    /* tint: the accent's hue at paper's lightness (lightened 60%, then 10% into paper);
-       the body's own transition crossfades it — no extra layer */
-    document.body.style.backgroundColor =
-      `color-mix(in srgb, color-mix(in srgb, ${PROJECTS[i].accent} 40%, #fff) 10%, var(--paper))`;
+    /* tint: the accent's hue at paper's lightness (lightened 60%, then 10% into paper). It lives on the incoming
+       light layer, so the change crossfades on the compositor with the layer's opacity, not as a full-page repaint */
     const incoming = layers[1 - on];
+    incoming.style.backgroundColor = `color-mix(in srgb, color-mix(in srgb, ${PROJECTS[i].accent} 40%, #fff) 10%, var(--paper))`;
     incoming.style.setProperty("--wx", PROJECTS[i].accent);
     incoming.style.setProperty("--wx2", next.accent);
     layers[on].classList.remove("is-on");
@@ -1663,7 +1709,7 @@ function initWeather() {
     let ticking = false;
     const drift = () => {
       ticking = false;
-      const y = scrollY;
+      const y = SY;
       const t = `translate3d(${(Math.sin(y * 0.0006) * 2.5).toFixed(2)}vw, ${(Math.sin(y * 0.0004 + 1) * 5 - 3).toFixed(2)}vh, 0)`;
       layers.forEach(l => { l.style.transform = t; });
     };

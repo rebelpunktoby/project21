@@ -31,11 +31,17 @@
 }
 
 * { box-sizing: border-box; }
+/* reading comfort: balanced headings, no lone last words in running text,
+   Chinese kept from breaking before closing punctuation or small kana-like marks */
+h1, h2, h3, h4, figcaption, .lede { text-wrap: balance; }
+p, li, dd, dt, blockquote, .en { text-wrap: pretty; }
+:lang(zh), [lang^="zh"] { line-break: strict; text-wrap: pretty; }
+.nowrap { white-space: nowrap; }
 html { overflow-x: clip;  scroll-behavior: smooth; scroll-padding-top: calc(var(--bar) + 1rem); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--paper);
-  transition: background-color 1.4s ease;   /* colour weather: tint set by site.js */
+  /* the colour weather's tint lives on the .wx light layers (see site.js), not here: no full-page repaint */
   color: var(--ink);
   font-family: var(--sans);
   font-weight: 400;
@@ -140,10 +146,9 @@ h3 [lang="zh-Hant"] { margin-top: .2rem; font-size: .78em; font-weight: 400; col
    ================================================================= */
 .site-header {
   position: sticky; top: 0; z-index: 60;
-  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  /* near-solid paper instead of a live blur: a blur has to be redrawn every frame while the work slides under it */
+  background: color-mix(in srgb, var(--paper) 95%, transparent);
   border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
 }
 .site-header { transition: transform .35s cubic-bezier(.2,.7,.2,1); }
 .site-header.is-tucked { transform: translateY(-100%); }
@@ -203,20 +208,26 @@ h3 [lang="zh-Hant"] { margin-top: .2rem; font-size: .78em; font-weight: 400; col
 /* =================================================================
    HERO
    ================================================================= */
-/* name frame — the 14 project names run round the hero's edge, like the
-   border text on a stamp. One SVG path; SMIL moves the text along it. */
-.name-frame {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  pointer-events: none; overflow: visible; z-index: 0;
+/* name frame — the 14 project names run round the hero's edge, like the border text on a stamp.
+   One straight lane per edge, each turned to face outward and sliding forward, so the names travel clockwise;
+   the inner ring runs the other way, fainter. Lanes move by transform on the compositor: no per-frame layout. */
+.name-frame { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.nf-lane { position: absolute; left: 0; top: 0; height: 11px; overflow: hidden; transform-origin: 0 0; contain: strict; }
+.nf-track {
+  display: flex; width: max-content; white-space: nowrap;
+  font: 500 10.5px/11px var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muted); opacity: .62;
 }
-.name-frame text {
-  font: 500 10.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
-  fill: var(--muted); fill-opacity: .62;
+.nf-lane.is-in .nf-track { opacity: .26; }
+.nf-sep { opacity: .55; white-space: pre; }
+.nf-name { transition: color 1.2s ease; }
+.nf-name.is-mark { color: var(--nf-accent, var(--seal)); }
+@media (prefers-reduced-motion: no-preference) {
+  .nf-track { will-change: transform; animation: nf-run var(--dur, 60s) linear infinite; }
+  .nf-lane.is-in .nf-track { animation-direction: reverse; }
+  .name-frame.is-paused .nf-track { animation-play-state: paused; }
+  @keyframes nf-run { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 }
-.name-frame .nf-sep { fill-opacity: .35; }
-.name-frame.has-sheen text { fill: url(#nf-sheen); fill-opacity: 1; }
-.name-frame .nf-s0 { stop-color: var(--muted); stop-opacity: .62; }
-.name-frame .nf-s1 { stop-color: var(--nf-accent, var(--seal)); stop-opacity: 1; transition: stop-color 1.2s ease; }
 .hero > :not(.name-frame) { position: relative; z-index: 1; }
 .hero { overflow-x: clip; }            /* the moving headline never widens the page on a phone */
 
@@ -275,9 +286,8 @@ h1 .zh {
   .reel-track { animation: reel-run var(--dur) linear infinite; }
   .reel-row.is-rtl .reel-track { animation-direction: reverse; }
   @keyframes reel-run { to { transform: translateX(-50%); } }
-  /* scrolling pushes each row further along its own direction */
-  .reel-row.is-ltr .reel-track { translate: calc(var(--p, 0) * -14vw) 0; }
-  .reel-row.is-rtl .reel-track { translate: calc(var(--p, 0) * 14vw) 0; }
+  /* scrolling pushes each row further along its own direction (translate written by site.js) */
+  .reel-track { will-change: transform; }
   .reel-row:hover .reel-track, .reel-row:focus-within .reel-track, .reel.is-off .reel-track { animation-play-state: paused; }
   /* in a held row the other tiles step back, so the one under the cursor reads */
   .reel-row:hover .reel-tile:not(:hover) img { filter: saturate(.6) brightness(1.04); }
@@ -1007,7 +1017,6 @@ body > footer .text-link { justify-self: end; }
    slide. Pieces hang left, centre and right in turn; the free side
    holds a 萬花筒 window. Phones keep the tighter stack.
    ================================================================= */
-.hero .name-frame .nf-inner { fill-opacity: .4; }
 
 .case { overflow: hidden; }
 .case-shell { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
