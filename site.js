@@ -54,6 +54,14 @@ const PROJECTS = [
     }
   },
   {
+    slug: "chronomist", title: "CHRONOMIST", category: "consumer", cover: 25, accent: "#6E8091",
+    scope: { en: "Strategy · Identity · Packaging", zh: "品牌策略 · 品牌識別 · 包裝設計" },
+    description: {
+      en: "A white tea brand held to time, mist, and mountain. The design stays quiet so the leaf stays legible, moving an old category into modern life without costuming it as heritage.",
+      zh: "一個以時間、雲霧與山野為底的白茶品牌。設計保持安靜，讓茶葉本身清晰可辨；將古老品類帶進現代生活，而不將它裝扮成懷舊符號。"
+    }
+  },
+  {
     slug: "sorelle", title: "SORELLE", category: "consumer", cover: 22, accent: "#8B9350",
     scope: { en: "Brand identity · Packaging", zh: "品牌識別 · 包裝設計" },
     description: {
@@ -70,19 +78,19 @@ const PROJECTS = [
     }
   },
   {
-    slug: "birray", title: "BIRRAY", category: "consumer", cover: 17, accent: "#6E5340",
-    scope: { en: "Brand identity · Art direction", zh: "品牌識別 · 藝術指導" },
-    description: {
-      en: "Birds and halos, drawn as a single soft mark. Custom lettering, warm light, and tactile finishes give the brand an artistic edge while keeping it approachable enough to live on a counter.",
-      zh: "飛鳥與光暈，收攏為一枚柔軟的標誌。定製字體、暖調光線與具觸感的工藝，讓品牌保有藝術性，同時足夠親近，能自然地放在檯面上。"
-    }
-  },
-  {
     slug: "elia-k", title: "ELIA K", category: "consumer", cover: 27, accent: "#7C8B99",
     scope: { en: "Brand identity · Packaging", zh: "品牌識別 · 包裝設計" },
     description: {
       en: "Scent treated as an experiment rather than a luxury. Industrial materials, laboratory precision, and atmospheric imagery build a colder, more exact grammar for contemporary aromatics.",
       zh: "將氣味視為一場實驗，而非奢侈品。工業材質、實驗室般的精度與氛圍影像，為當代香氛建立一套更冷冽、更精確的視覺語法。"
+    }
+  },
+  {
+    slug: "birray", title: "BIRRAY", category: "consumer", cover: 17, accent: "#6E5340",
+    scope: { en: "Brand identity · Art direction", zh: "品牌識別 · 藝術指導" },
+    description: {
+      en: "Birds and halos, drawn as a single soft mark. Custom lettering, warm light, and tactile finishes give the brand an artistic edge while keeping it approachable enough to live on a counter.",
+      zh: "飛鳥與光暈，收攏為一枚柔軟的標誌。定製字體、暖調光線與具觸感的工藝，讓品牌保有藝術性，同時足夠親近，能自然地放在檯面上。"
     }
   },
   {
@@ -94,11 +102,11 @@ const PROJECTS = [
     }
   },
   {
-    slug: "chronomist", title: "CHRONOMIST", category: "consumer", cover: 25, accent: "#6E8091",
-    scope: { en: "Strategy · Identity · Packaging", zh: "品牌策略 · 品牌識別 · 包裝設計" },
+    slug: "jiajia-cafe", title: "JIAJIA CAFE", category: "food", cover: 21, accent: "#D33A33",
+    scope: { en: "Identity · Campaign · Packaging", zh: "品牌識別 · 活動視覺 · 包裝設計" },
     description: {
-      en: "A white tea brand held to time, mist, and mountain. The design stays quiet so the leaf stays legible, moving an old category into modern life without costuming it as heritage.",
-      zh: "一個以時間、雲霧與山野為底的白茶品牌。設計保持安靜，讓茶葉本身清晰可辨；將古老品類帶進現代生活，而不將它裝扮成懷舊符號。"
+      en: "Coffee as pressure release. High-saturation graphics and comic-strip absurdity build a parallel city where the cup is a short, deliberate break from the working day.",
+      zh: "把咖啡當作情緒的出口。高飽和圖形與漫畫式的荒謬感，建構出一座平行城市，讓每一杯都是工作日裡短暫而刻意的中斷。"
     }
   },
   {
@@ -131,14 +139,6 @@ const PROJECTS = [
     description: {
       en: "A restaurant built on the Xie family's cooking. Vernacular signage, seal reds, and the language of a working kitchen turn family memory into a system that front-of-house staff can actually run.",
       zh: "一間建立在謝氏家族廚藝之上的餐廳。民間招牌語彙、印章紅與灶台上的真實語言，把家族記憶轉化為第一線人員能夠實際執行的系統。"
-    }
-  },
-  {
-    slug: "jiajia-cafe", title: "JIAJIA CAFE", category: "food", cover: 21, accent: "#D33A33",
-    scope: { en: "Identity · Campaign · Packaging", zh: "品牌識別 · 活動視覺 · 包裝設計" },
-    description: {
-      en: "Coffee as pressure release. High-saturation graphics and comic-strip absurdity build a parallel city where the cup is a short, deliberate break from the working day.",
-      zh: "把咖啡當作情緒的出口。高飽和圖形與漫畫式的荒謬感，建構出一座平行城市，讓每一杯都是工作日裡短暫而刻意的中斷。"
     }
   },
   {
@@ -243,21 +243,58 @@ const PLATE_ZOOM = {
   "zoom-nature": [1.9, "50% 50%"]
 };
 const zoomVars = slug => { const z = PLATE_ZOOM[slug]; return z ? `;--z:${z[0]};--zo:${z[1]}` : ""; };
-function renderIndex() {
-  const list = visibleProjects();
-
-  grid.innerHTML = list.map((p, i) => {
-    const cov = sheet(p.slug).find(x => x.n === p.cover);
-    const label = `${L.openProject}: ${p.title}`;
-    const eager = i < 3;   /* first row loads with the page; the rest lazily */
-
-    return `<button class="plate rise" type="button" data-slug="${p.slug}" style="--accent:${p.accent}${zoomVars(p.slug)}" aria-label="${esc(label)}">
+/* Work reads in chapters: each category opens with its richest piece large, carries its own ground
+   (tint + grain, held still while you are inside it) and a sticky label; a short 萬花筒 band, turned by
+   the scroll, hands over to the next chapter. A filter shows one chapter alone. */
+const CHAPTER = {
+  consumer:   { lead: "kokoa",       tint: "#D9541F", side: "right",
+                line: { en: "Chocolate and tea; fragrance and haircare; accessories and everyday goods. Each has to be found on a shelf at a glance, and the whole range still has to speak one language.",
+                        zh: "巧克力與茶；香氛與護髮；飾品與日常用品。要在貨架上一眼被找到，整條產品線還得說同一種話。" } },
+  food:       { lead: "jiajia-cafe", tint: "#C4452E", side: "left", kal: "jiajia-cafe-c",
+                line: { en: "Coffee and Thai tea; durian and ice cream; a family kitchen. Brands that are tasted before they are read.",
+                        zh: "咖啡與泰式茶飲；榴槤與雪糕；一間家常餐館。先被嚐到，才被讀懂的品牌。" } },
+  experiment: { lead: null,          tint: "#6E8091", kal: "a8-recording-c", kpos: "112% 210% / 60% auto",
+                line: { en: "Identity for a music studio, and studies of our own: where a new graphic language gets tried first.",
+                        zh: "為音樂工作室做的識別，與我們自己的研究：新的圖像語言，先在這裡試。" } }
+};
+function plateHTML(p, eager, lead) {
+  const cov = sheet(p.slug).find(x => x.n === p.cover);
+  const label = `${L.openProject}: ${p.title}`;
+  /* a chapter's lead opens on its fullest, most colourful piece instead of the title plate */
+  const img = lead
+    ? `<img src="./lead/${p.slug}-1600.webp" srcset="./lead/${p.slug}-800.webp 800w, ./lead/${p.slug}-1600.webp 1600w" sizes="(min-width: 1000px) 64vw, 100vw" width="1600" height="1000" alt="${esc(p.title)} — the range in use, brand identity by PROJECT21" loading="${eager ? "eager" : "lazy"}" decoding="async">`
+    : `<img ${coverAttrs(p, cov)} alt="${esc(p.title)} — title plate, brand identity by PROJECT21" loading="${eager ? "eager" : "lazy"}" decoding="async">`;
+  return `<button class="plate rise${lead ? " plate--lead" : ""}" type="button" data-slug="${p.slug}" style="--accent:${p.accent}${lead ? "" : zoomVars(p.slug)}" aria-label="${esc(label)}">
   <span class="plate-frame">
-    <img ${coverAttrs(p, cov)} alt="${esc(p.title)} — title plate, brand identity by PROJECT21" loading="${eager ? "eager" : "lazy"}" decoding="async">
+    ${img}
     <span class="plate-cue" aria-hidden="true">Open <span lang="zh-Hant">開啟</span></span>
   </span>
   <span class="plate-foot"><span class="plate-name">${esc(p.title)}</span><span class="plate-scope">${pair(p.scope)}</span></span>
 </button>`;
+}
+function renderIndex() {
+  const list = visibleProjects();
+  const cats = CATEGORIES.filter(c => list.some(p => p.category === c));
+  let first = true;
+  grid.innerHTML = cats.map((c, ci) => {
+    const ch = CHAPTER[c], items = list.filter(p => p.category === c);
+    const lead = ch.lead && items.find(p => p.slug === ch.lead);
+    const rest = items.filter(p => p !== lead);
+    const eagerLead = first; first = false;
+    const next = cats[ci + 1], nch = next && CHAPTER[next];
+    const brk = nch && nch.kal ? `<div class="wk-break" aria-hidden="true" data-kal="${nch.kal}" style="--wk-c:${nch.tint}${nch.kpos ? `;--kpos:${nch.kpos}` : ""}">
+  <div class="kx">${Array.from({ length: 12 }, (_, k) => `<i style="--k:${k}"></i>`).join("")}</div>
+  <span class="wk-next"><span class="wk-next-k">Next</span> ${pair(L.categories[next])}</span>
+</div>` : "";
+    return `<section class="wk-ch wk-ch--${c}" data-cat="${c}" aria-labelledby="wk-${c}" style="--wk-c:${ch.tint}">
+  <div class="wk-ground" aria-hidden="true"></div>
+  <div class="wk-tag"><h3 id="wk-${c}">${pair(L.categories[c])}</h3><span class="wk-bar" aria-hidden="true"></span></div>
+  <div class="wk-open wk-open--${lead ? ch.side : "none"}">
+    ${lead ? plateHTML(lead, eagerLead, true) : ""}
+    <p class="wk-line">${esc(ch.line.en)} <span class="zh" lang="zh-Hant">${esc(ch.line.zh)}</span></p>
+  </div>
+  <div class="index-grid">${rest.map((p, i) => plateHTML(p, eagerLead && !lead && i < 2, false)).join("")}</div>
+</section>${brk}`;
   }).join("");
 
   empty.hidden = list.length > 0;
@@ -271,7 +308,17 @@ function renderIndex() {
   observeThread(grid);
   initPeek(grid);
   initCursorCue(grid);
+  initBreaks(grid);
   if (typeof fxRender === "function") fxRender();
+}
+/* the 萬花筒 bands load their picture only when they come near */
+function initBreaks(scope) {
+  const bands = $$(".wk-break", scope);
+  if (!bands.length) return;
+  const load = b => b.style.setProperty("--kimg", `url("./reel/${b.dataset.kal}.webp")`);
+  if (!("IntersectionObserver" in window)) return bands.forEach(load);
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { load(e.target); io.unobserve(e.target); } }), { rootMargin: "120% 0px" });
+  bands.forEach(b => io.observe(b));
 }
 
 function renderFilters() {
@@ -1089,7 +1136,17 @@ function initHero() {
   });
   /* the first row's first tiles load at once, so the hero never opens empty */
   $$(".reel-row:first-child .reel-tile img", reel).slice(0, 5).forEach(i => { i.loading = "eager"; });
-  const light = slug => { weather.set(slug); nameFrame.mark(slug); };
+  const hero = reel.closest(".hero");
+  let fillT = 0, filled = "";
+  /* the outlined line takes the piece's artwork: fade out, swap the picture, fade back in */
+  const pour = slug => {
+    if (!hero || slug === filled) return;
+    filled = slug; clearTimeout(fillT);
+    const go = () => { hero.style.setProperty("--hfill", `url("./reel/${slug}-a.webp")`); hero.classList.add("is-filled"); };
+    if (hero.classList.contains("is-filled") && !prefersReduced()) { hero.classList.remove("is-filled"); fillT = setTimeout(go, 380); }
+    else go();
+  };
+  const light = (slug, fill = true) => { weather.set(slug); nameFrame.mark(slug); if (fill) pour(slug); };
   reel.addEventListener("click", e => { const t = e.target.closest(".reel-tile"); if (t) openProject(t.dataset.slug, t); });
   /* only a real move of the pointer lights a project, and only after it rests on a tile for a moment:
      tiles sliding under a still cursor must not repaint the page's colour again and again */
@@ -1103,10 +1160,20 @@ function initHero() {
   }, { passive: true });
   reel.addEventListener("pointerleave", () => clearTimeout(dwell));
   reel.addEventListener("focusin", e => { const t = e.target.closest(".reel-tile"); if (t && t.dataset.slug !== lit) { lit = t.dataset.slug; light(lit); } });
-  light(PROJECTS[0].slug);
+  light(PROJECTS[0].slug, false);
+  /* touch screens have no resting pointer: the line cycles through the work on its own, slowly,
+     only while the hero is on screen and the tab is visible; never under reduced motion */
+  let onScreen = true, cyc = 0, ci = 0;
+  const cycle = () => {
+    clearInterval(cyc);
+    if (!onScreen || document.hidden || prefersReduced() || matchMedia("(hover: hover)").matches) return;
+    cyc = setInterval(() => { ci = (ci + 1) % PROJECTS.length; lit = PROJECTS[ci].slug; light(lit); }, 4200);
+  };
+  document.addEventListener("visibilitychange", cycle);
   /* rows stop drawing while the hero is off screen */
   if ("IntersectionObserver" in window)
-    new IntersectionObserver(([en]) => reel.classList.toggle("is-off", !en.isIntersecting)).observe(reel);
+    new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; reel.classList.toggle("is-off", !onScreen); cycle(); }).observe(reel);
+  else cycle();
 }
 
 /* cursor cue: on fine pointers the "Open" label follows the cursor inside
@@ -1318,7 +1385,7 @@ function initDimensions() {
     if (!inWork) return;
     /* the row nearest the viewport middle is in focus (one plate per row on phones);
        the first plate of that row is the dimension's source */
-    const mid = innerHeight / 2, plates = [...grid.children].filter(el => el.classList.contains("plate"));
+    const mid = innerHeight / 2, plates = $$(".plate", grid);
     let best = null, bd = Infinity;
     const dist = plates.map(el => { const b = el.getBoundingClientRect(); return Math.abs((b.top + b.bottom) / 2 - mid); });
     dist.forEach((d, i) => { if (d < bd) { bd = d; best = plates[i]; } });

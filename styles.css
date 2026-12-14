@@ -335,6 +335,37 @@ h1 .zh {
   font-weight: 500; line-height: 1.06; letter-spacing: -.03em;
 }
 
+/* hero touch: rest on a piece in the reel and its artwork pours into the outlined line */
+h1 .h-out { position: relative; }
+h1 .h-out::after {
+  content: attr(data-t); position: absolute; inset: 0; pointer-events: none;
+  color: transparent; -webkit-text-stroke: 0;
+  background: var(--hfill, none) 50% 45% / cover;
+  -webkit-background-clip: text; background-clip: text;
+  opacity: 0; transition: opacity .6s ease;
+}
+.hero.is-filled h1 .h-out::after { opacity: 1; }
+
+/* Work opens big: the word in the display face, a colour echo behind it that follows the piece in focus,
+   作品 standing upright beside it */
+@media (min-width: 621px) { .chapter--work .chapter-head { align-items: flex-end; } }
+.chapter--work .chapter-head h2.work-title {
+  display: flex; align-items: flex-start; gap: .12em;
+  font: 700 clamp(3.6rem, 12.5vw, 11.5rem)/.8 "P21 Display", var(--sans); letter-spacing: -.06em;
+  margin-bottom: -.06em;
+}
+.wt-en { position: relative; z-index: 0; }
+.wt-en::before {
+  content: attr(data-t); position: absolute; inset: 0; z-index: -1;
+  color: transparent; -webkit-text-stroke: max(1px, .012em) var(--thread, var(--seal));
+  transform: translate(.045em, .05em);
+}
+.chapter--work .chapter-head h2.work-title [lang="zh-Hant"] {
+  writing-mode: vertical-rl; margin: .14em 0 0; font: 500 max(.9rem, .13em)/1 var(--sans);
+  letter-spacing: .4em; color: var(--muted);
+}
+@media (max-width: 620px) { .chapter--work .chapter-head h2.work-title { font-size: clamp(3.4rem, 22vw, 5.6rem); } }
+
 /* =================================================================
    WORK
    ================================================================= */
@@ -354,7 +385,7 @@ h1 .zh {
 }
 
 /* ---------- plates view ------------------------------------------ */
-.index {
+.index-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
   gap: clamp(2rem, 3.4vw, 3.4rem) var(--gap);
@@ -430,7 +461,7 @@ h1 .zh {
 .plate-name { font-size: clamp(1rem, 1.25vw, 1.25rem); letter-spacing: -.02em; }
 .plate-scope { font-size: .7rem; }
 @media (min-width: 1000px) {
-  .index { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: clamp(2.2rem, 3.6vw, 3.6rem); align-items: start; }
+  .index-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: clamp(2.2rem, 3.6vw, 3.6rem); align-items: start; }
   /* four beats, no plate narrower than 5 of 12 columns: wider + smaller dropped beside it with a column of air, then mirrored */
   .plate:nth-child(4n+1) { grid-column: 1 / span 6; }
   .plate:nth-child(4n+2) { grid-column: 8 / span 5; margin-top: clamp(3rem, 7vw, 6.5rem); }
@@ -441,7 +472,7 @@ h1 .zh {
 .plate-foot { justify-self: start; }
 @media (min-width: 621px) and (max-width: 999px) {
   /* tablet: a two-thirds plate, then two side by side with the second dropped */
-  .index { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 3.2rem; column-gap: var(--gap); align-items: start; }
+  .index-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 3.2rem; column-gap: var(--gap); align-items: start; }
   .plate { grid-column: span 3; }
   .plate:nth-child(3n+1) { grid-column: 1 / span 4; }
   .plate:nth-child(6n+4) { grid-column: 3 / span 4; }
@@ -449,7 +480,7 @@ h1 .zh {
 }
 @media (max-width: 620px) {
   /* phone: one plate edge to edge, then two narrower ones stepping left and right */
-  .index { gap: 2.6rem; }
+  .index-grid { gap: 2.6rem; }
   .plate:nth-child(3n+1) .plate-frame { margin-inline: calc(var(--pad) * -1); }
   .plate:nth-child(3n+2) { width: 84%; }
   .plate:nth-child(3n) { width: 84%; justify-self: end; }
@@ -464,6 +495,102 @@ h1 .zh {
 @media (max-width: 620px) {
   .index .plate:is(:nth-child(3n)) .plate-foot { justify-self: end; text-align: right; }
 }
+/* ---------- WORK IN CHAPTERS --------------------------------------
+   Each category is a chapter with its own ground: a low tint of its lead colour plus grain,
+   held still (sticky) while you are inside the chapter, so the colour feels locked to it.
+   A sticky label with a scroll-driven hairline says where you are; a short 萬花筒 band,
+   turned by the scroll, hands over to the next chapter. All compositor work: no scroll JS. */
+.wk-ch { position: relative; isolation: isolate; padding-bottom: clamp(3rem, 7vw, 6rem); view-timeline: --wk block; }
+.wk-ch + .wk-ch, .wk-break + .wk-ch { padding-top: clamp(2.5rem, 5vw, 4.5rem); }
+.wk-ground {
+  position: sticky; top: 0; z-index: -1;
+  height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh;
+  margin-inline: calc(var(--pad) * -1);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 180px,
+    color-mix(in srgb, var(--wk-c) 9%, transparent);
+  -webkit-mask: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+          mask: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  pointer-events: none;
+}
+.wk-ch--experiment .wk-ground {
+  background:
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--wk-c) 14%, transparent) 0 1px, transparent 1px 7px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 120px,
+    color-mix(in srgb, var(--wk-c) 12%, transparent);
+}
+.wk-tag {
+  position: sticky; top: .6rem; z-index: 3;
+  display: inline-grid; gap: .45rem; margin-bottom: clamp(1.4rem, 3vw, 2.4rem);
+  padding: .5rem .7rem .55rem; margin-left: -.7rem;
+  background: color-mix(in srgb, var(--paper) 90%, transparent); border-radius: 2px;
+  transition: translate .35s cubic-bezier(.2,.75,.15,1);
+}
+body:has(.site-header:not(.is-tucked)) .wk-tag { translate: 0 var(--bar); }
+.wk-tag h3 {
+  font: 700 clamp(1.15rem, 1.9vw, 1.6rem)/1.05 "P21 Display", var(--sans); letter-spacing: -.03em;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6em;
+}
+.wk-tag h3 .zh { font: 500 .62em/1 var(--sans); letter-spacing: .18em; color: var(--muted); }
+.wk-bar { display: block; height: 2px; width: 100%; background: color-mix(in srgb, var(--wk-c) 22%, transparent); position: relative; overflow: hidden; }
+.wk-bar::after { content: ""; position: absolute; inset: 0; background: var(--wk-c); transform-origin: left; transform: scaleX(.18); }
+@supports (animation-timeline: view()) {
+  .wk-bar::after { animation: wk-fill linear both; animation-timeline: --wk; animation-range: contain 0% contain 100%; }
+  @keyframes wk-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+.wk-open { display: grid; gap: 1.2rem var(--gap); margin-bottom: clamp(2.4rem, 5vw, 4.5rem); align-items: end; }
+.wk-line {
+  max-width: 34ch; font-size: clamp(.95rem, 1.15vw, 1.1rem); line-height: 1.55; letter-spacing: -.005em;
+}
+.wk-line .zh { display: block; text-wrap: balance; margin-top: .55rem; font-size: .86em; line-height: 1.85; letter-spacing: .06em; color: var(--muted); }
+.wk-open--none .wk-line { max-width: 40ch; text-wrap: balance; }
+.plate--lead .plate-name { font-size: clamp(1.5rem, 2.6vw, 2.5rem) !important; }
+.plate--lead .plate-frame { aspect-ratio: 16 / 10; }
+.plate--lead .plate-frame img { object-fit: cover; }
+@media (min-width: 1000px) {
+  .wk-open { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .wk-open--right .plate--lead { grid-column: 1 / span 8; }
+  .wk-open--right .wk-line { grid-column: 10 / span 3; }
+  .wk-open--left  .plate--lead { grid-column: 5 / span 8; grid-row: 1; }
+  .wk-open--left  .wk-line { grid-column: 1 / span 3; grid-row: 1; text-align: right; justify-self: end; }
+  .wk-open--left  .plate--lead .plate-foot { justify-self: end; text-align: right; }
+  .wk-open--none  .wk-line { grid-column: 1 / span 6; }
+  /* the coda: two pieces, looser and smaller, offset */
+  .wk-ch--experiment .index-grid .plate:nth-child(1) { grid-column: 2 / span 5; }
+  .wk-ch--experiment .index-grid .plate:nth-child(2) { grid-column: 8 / span 4; margin-top: clamp(4rem, 9vw, 8rem); }
+}
+@media (max-width: 999px) { .wk-line { max-width: 40ch; } }
+
+/* 萬花筒 band between chapters: twelve mirrored wedges of the next chapter's picture,
+   turned by the scroll (compositor); still without scroll timelines or under reduced motion */
+.wk-break {
+  position: relative; overflow: hidden; isolation: isolate;
+  height: clamp(13rem, 36vh, 21rem); margin-inline: calc(var(--pad) * -1);
+  background: color-mix(in srgb, var(--wk-c) 35%, #14110f);
+  display: grid; place-items: center;
+  -webkit-mask: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+          mask: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+.kx { position: absolute; left: 50%; top: 50%; width: max(130vw, 900px); aspect-ratio: 1; translate: -50% -50%; z-index: -1; }
+.kx i {
+  position: absolute; inset: 0;
+  background: var(--kimg, none) var(--kpos, 78% 58% / 46% auto) no-repeat;
+  clip-path: polygon(50% 50%, 101% 50%, 101% 79.2%);
+  transform: rotate(calc(var(--k) * 30deg));
+}
+.kx i:nth-child(even) { transform: rotate(calc((var(--k) + 1) * 30deg)) scaleY(-1); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .kx { animation: kx-turn linear both; animation-timeline: view(); animation-range: cover; }
+    @keyframes kx-turn { from { rotate: -38deg; scale: 1.12; } to { rotate: 38deg; scale: 1; } }
+  }
+}
+.wk-next {
+  padding: .5rem .8rem; background: var(--paper); color: var(--ink); border-radius: 2px;
+  font: 500 .7rem/1 var(--mono); letter-spacing: .06em; display: inline-flex; gap: .7em; align-items: baseline;
+}
+.wk-next-k { text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+
 /* sparse covers come in close on their artwork, wherever they sit (zoom per cover in site.js) */
 .plate-frame img { transform-origin: var(--zo, 50% 50%); transform: scale(var(--z, 1)); }
 @media (prefers-reduced-motion: no-preference) {
