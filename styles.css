@@ -568,6 +568,43 @@ body:has(.site-header:not(.is-tucked)) .wk-tag { translate: 0 var(--bar); }
 }
 @media (max-width: 999px) { .wk-line { max-width: 40ch; } }
 
+/* yin and yang: the middle chapter turns dark. Food & Beverage runs from about 41% to 62% of the page,
+   so the light-to-dark turn lands on the golden point and the page splits close to 62 : 38 light to dark
+   (hero and the first chapter light, the food chapter dark, experiments and contact light, Studio dark,
+   Services light, the footer dark). The bands either side fade only on their light edge. */
+.wk-ch--food {
+  --paper-local: #1B1B17;
+  color: var(--paper);
+  --muted: #A9A79C;                 /* 7.4:1 on the dark ground */
+  --line: rgba(242, 240, 234, .16);
+}
+.wk-ch--food::before {
+  content: ""; position: absolute; z-index: -2; top: 0; bottom: 0;
+  left: calc(var(--pad) * -1); right: calc(var(--pad) * -1);
+  background: var(--paper-local);
+}
+.wk-ch--food .wk-ground {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 180px,
+    radial-gradient(120% 80% at 70% 35%, color-mix(in srgb, var(--wk-c) 16%, transparent), transparent 70%);
+}
+.wk-ch--food .wk-tag { background: color-mix(in srgb, var(--paper-local) 88%, transparent); }
+.wk-ch--food .wk-tag h3 { color: var(--paper); }
+.wk-ch--food .plate-foot { background: color-mix(in srgb, var(--paper-local) 84%, transparent); }
+.wk-ch--food .plate-name { color: var(--paper); }
+.wk-ch--food .plate-tag { outline-color: var(--paper-local); box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .7); }
+.wk-ch--food .plate-frame { background: color-mix(in srgb, var(--accent) 14%, #26251f); }
+.wk-ch--food .wk-line { color: rgba(242, 240, 234, .9); }
+.wk-ch--food + .wk-break, .wk-break:has(+ .wk-ch--food) { background: color-mix(in srgb, var(--wk-c) 30%, #14110f); }
+/* the band into the dark chapter fades only at its top, the band out of it only at its bottom */
+.wk-break:has(+ .wk-ch--food) {
+  -webkit-mask: linear-gradient(transparent, #000 22%); mask: linear-gradient(transparent, #000 22%);
+}
+.wk-ch--food + .wk-break {
+  -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent);
+}
+.wk-ch--food .wk-ground { -webkit-mask: none; mask: none; }
+
 /* 萬花筒 band between chapters: twelve mirrored wedges of the next chapter's picture,
    turned by the scroll (compositor); still without scroll timelines or under reduced motion */
 .wk-break {
