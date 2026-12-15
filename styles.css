@@ -10,7 +10,7 @@
   --paper-2: #E8E5DC;   /* plate field */
   --ink:     #131310;
   --ink-2:   #1B1B17;   /* dark chapters */
-  --muted:   #6B6A61;
+  --muted:   #5E5D55;   /* 6.0:1 on paper, still ≥ 4.5:1 inside the .92 pairs below */
   --line:    rgba(19, 19, 16, .16);
   --line-2:  rgba(19, 19, 16, .08);
   --seal:    #A8322A;   /* the studio's only mark colour */
@@ -87,7 +87,7 @@ body > footer :focus-visible { outline-color: var(--paper); }
 .services li li [lang="zh-Hant"], .contact dt [lang="zh-Hant"], .contact dd [lang="zh-Hant"],
 .skip-link [lang="zh-Hant"], .case-close [lang="zh-Hant"],
 .case-return [lang="zh-Hant"], .next-label [lang="zh-Hant"], .read-toggle [lang="zh-Hant"] {
-  margin-left: .35em; font-size: .94em; opacity: .72;
+  margin-left: .35em; font-size: .94em; opacity: .92;
 }
 /* stacked pairs — headings, lead text, scopes */
 h2 .zh, h2 [lang="zh-Hant"], h3 [lang="zh-Hant"], .plate-scope .zh, .case-scope .zh, .case-cat .zh,
@@ -757,7 +757,7 @@ body[data-view="flow"] #project-index { display: none; }
    ================================================================= */
 .chapter--studio { background: var(--ink-2); color: var(--paper); }
 .chapter--studio .chapter-head { border-top-color: rgba(242,240,234,.22); }
-.chapter--studio h2 [lang="zh-Hant"] { color: rgba(242,240,234,.6); }
+.chapter--studio h2 [lang="zh-Hant"] { color: rgba(242,240,234,.72); }
 .studio-body { display: grid; gap: 1.6rem; max-width: 64rem; }
 .studio-lead {
   display: grid; gap: 1rem;
@@ -767,7 +767,7 @@ body[data-view="flow"] #project-index { display: none; }
 }
 .studio-lead .zh {
   max-width: 34em;
-  font-size: .68em; line-height: 1.75; color: rgba(242,240,234,.66);
+  font-size: .68em; line-height: 1.75; color: rgba(242,240,234,.76);
 }
 
 /* ---------- Read 閱讀 — compact text, expands to two columns ----- */
@@ -818,7 +818,7 @@ body[data-view="flow"] #project-index { display: none; }
   padding: .3rem 0;
   border-bottom: 1px solid currentColor;
   font: 500 .7rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
-  opacity: .72; transition: opacity var(--t);
+  opacity: .86; transition: opacity var(--t);
 }
 .read-toggle:hover { opacity: 1; }
 .read-toggle i { font-style: normal; transition: transform var(--t); }
@@ -923,6 +923,12 @@ body > footer .text-link { justify-self: end; }
 .studio-mark:hover svg { opacity: .75; }
 .colophon a { color: var(--paper); border-bottom: 1px solid rgba(242,240,234,.35); padding-block: .5rem .2rem; }
 .colophon a:hover { border-bottom-color: var(--paper); }
+.rights {
+  grid-column: 1 / -1; margin: .6rem 0 0; padding-top: 1rem;
+  border-top: 1px solid rgba(242,240,234,.14);
+  font-size: .74rem; line-height: 1.6; color: rgba(242,240,234,.62); text-wrap: balance;
+}
+.rights [lang="zh-Hant"] { margin-left: .5em; letter-spacing: .04em; }
 
 /* =================================================================
    CASE STUDY
@@ -1468,9 +1474,11 @@ html.no-js .reveal { opacity: 1; transform: none; }
   .case-return { border-left: 0; border-top: 1px solid var(--line); justify-content: flex-start; }
 
   body > footer { grid-template-columns: 1fr auto; min-height: 8rem; }
-  .colophon .cc { display: none; }   /* phone keeps just the email: the page now ends without the Contact chapter */
+  .colophon .cc { display: block; margin-bottom: .9rem; line-height: 1.6; }   /* phone: the © line sits above the email */
+  .colophon .sep { display: none; }
   body > footer { grid-template-columns: 1fr auto; row-gap: 1.4rem; align-items: center; }
   body > footer .colophon { grid-column: 1 / -1; grid-row: 2; text-align: left; }
+  .rights [lang="zh-Hant"] { display: block; margin: .3rem 0 0; }
 }
 
 /* page up — back to the top of the section you're in */

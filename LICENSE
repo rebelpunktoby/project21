@@ -1,0 +1,17 @@
+© 2026 PROJECT21 (21.( ) Studio), Guangdong, China. All rights reserved. 版權所有。
+
+This repository holds the PROJECT21 website. It is public so it can be served,
+not so it can be reused.
+
+- Images in projects/, thumbs/, tags/, show/, lead/, reel/, og.jpg and og.png:
+  work by PROJECT21 for its clients. Brand names, logos and packaging belong to
+  their respective owners. Not licensed for reuse in any form.
+- The 21.( ) mark, logo.png and the favicon files: PROJECT21's own identity.
+  Not licensed for reuse.
+- Site text, index.html, styles.css, site.js and tools/: © PROJECT21, all rights
+  reserved.
+- Fonts in fonts/ are third-party and keep their own licences (SIL Open Font
+  License 1.1): Bricolage Grotesque, Instrument Sans and DM Mono. The licence
+  texts sit beside the files.
+
+Enquiries: admin@project21design.com

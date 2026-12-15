@@ -1,0 +1,211 @@
+{
+ "_readme": "Curated picks per project. Anything left out is chosen automatically by tools/build.py. show = the piece the Work grid opens on; lead = the 16:10 image used when the project leads its chapter; reel = the two pieces beside the title plate in the hero reel; rich = pieces that get a full slide in the project view; sat = how much colour the project view background carries (0.55–1.12).",
+ "projects": {
+  "kokoa": {
+   "lead": 19,
+   "reel": [
+    3,
+    8
+   ],
+   "rich": [
+    3,
+    8,
+    9,
+    13,
+    15,
+    19
+   ],
+   "sat": 1.12,
+   "show": 19
+  },
+  "chronomist": {
+   "show": 5,
+   "reel": [
+    1,
+    3
+   ],
+   "rich": [
+    1,
+    3,
+    5,
+    6,
+    24,
+    25
+   ],
+   "sat": 0.57
+  },
+  "sorelle": {
+   "show": 20,
+   "reel": [
+    5,
+    15
+   ],
+   "rich": [
+    5,
+    15,
+    20
+   ],
+   "sat": 1.12
+  },
+  "ethereal": {
+   "show": 8,
+   "reel": [
+    3,
+    5
+   ],
+   "rich": [
+    3,
+    5,
+    6,
+    8,
+    9,
+    12,
+    17,
+    19
+   ],
+   "sat": 1.12
+  },
+  "elia-k": {
+   "show": 7,
+   "reel": [
+    3,
+    6
+   ],
+   "rich": [
+    3,
+    6,
+    7,
+    8,
+    9
+   ],
+   "sat": 0.55
+  },
+  "birray": {
+   "show": 4,
+   "reel": [
+    2,
+    3
+   ],
+   "rich": [],
+   "sat": 0.73
+  },
+  "nice-day": {
+   "show": 13,
+   "reel": [
+    2,
+    3
+   ],
+   "rich": [],
+   "sat": 0.73
+  },
+  "jiajia-cafe": {
+   "lead": 11,
+   "reel": [
+    2,
+    7
+   ],
+   "rich": [
+    2,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    17
+   ],
+   "sat": 1.12,
+   "show": 12
+  },
+  "tamkoko": {
+   "show": 20,
+   "reel": [
+    1,
+    20
+   ],
+   "rich": [
+    1,
+    20,
+    21
+   ],
+   "sat": 0.88
+  },
+  "durreal": {
+   "show": 4,
+   "reel": [
+    1,
+    3
+   ],
+   "rich": [
+    1,
+    3,
+    4,
+    16,
+    17,
+    18
+   ],
+   "sat": 0.98
+  },
+  "white-and-white": {
+   "show": 17,
+   "reel": [
+    2,
+    12
+   ],
+   "rich": [
+    2,
+    12,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "sat": 0.87
+  },
+  "baoshu-shigaa": {
+   "show": 7,
+   "reel": [
+    2,
+    4
+   ],
+   "rich": [
+    2,
+    4,
+    5,
+    7,
+    9,
+    10
+   ],
+   "sat": 1.12
+  },
+  "a8-recording": {
+   "show": 3,
+   "reel": [
+    3,
+    4
+   ],
+   "rich": [
+    3,
+    4,
+    5,
+    9
+   ],
+   "sat": 1.12
+  },
+  "zoom-nature": {
+   "show": 1,
+   "reel": [
+    1,
+    3
+   ],
+   "rich": [
+    1,
+    3
+   ],
+   "sat": 1.03
+  }
+ }
+}

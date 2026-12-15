@@ -1,0 +1,12 @@
+{
+  "title": "BRAND NAME",
+  "category": "consumer",
+  "cover": "cover.jpg",
+  "after": "",
+  "accent": "",
+  "scope": { "en": "Brand identity · Packaging", "zh": "品牌識別 · 包裝設計" },
+  "description": {
+    "en": "Two or three sentences on what the brief was and what the work does. Facts only: what it is, who it is for, what changed.",
+    "zh": "兩三句，說清楚委託是什麼、作品做到了什麼。只寫事實，用我們自己的語氣，不用套話。"
+  }
+}

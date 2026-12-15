@@ -1,1 +1,4 @@
 .DS_Store
+update-pack/
+projects/*.bak/
+__pycache__/
