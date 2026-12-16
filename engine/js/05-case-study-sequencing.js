@@ -39,6 +39,10 @@ function buildSequence(p) {
    mosaic or a pair, so the work worth reading closely gets the room to be read. */
 /* RICH: generated into the MANIFEST block at the top by tools/build.py */
 
+/* arriving on a project page, a phone opens on the 900px title plate (a third of the weight), matching the
+   page's preload; wider screens, and every project opened from the home page, take the full plate */
+let quickOpening = false;
+const OPENING_SIZES = "(max-width: 620px) 300px, 100vw";
 function sequenceHTML(p) {
   const all = sheet(p.slug);
   const opening = all.find(x => x.n === p.cover);
@@ -108,7 +112,7 @@ function sequenceHTML(p) {
     }
     r++;
   }
-  return `<div class="hang hang--open"><figure class="seq seq--opening" style="--ar:${opening.r.toFixed(3)}">${imgTag(p.slug, opening, `${p.title} — title plate`, true)}</figure></div>`
+  return `<div class="hang hang--open"><figure class="seq seq--opening" style="--ar:${opening.r.toFixed(3)}">${imgTag(p.slug, opening, `${p.title} — title plate`, true).replace(" width=", quickOpening && opening.n === p.cover ? ` srcset="${thumb(p.slug)} 900w, ${src(p.slug, opening.n)} ${opening.w}w" sizes="${OPENING_SIZES}" width=` : " width=")}</figure></div>`
        + out.join("");
 }
 

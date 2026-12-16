@@ -4,3 +4,7 @@
 
 /*{{CONTENT}}*/
 
+/* where the site's files live, taken from this script's own address: image paths stay right
+   on a project page (/work/<slug>/) and after the address bar is rewritten */
+const ROOT = new URL(".", document.currentScript.src).href;
+

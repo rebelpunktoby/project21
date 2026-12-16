@@ -17,7 +17,7 @@ function initHero() {
     const p = PROJECTS.find(x => x.slug === slug), r = REEL[slug] && REEL[slug][set]; if (!p || !r) return "";
     return `<button class="reel-tile" type="button" data-slug="${slug}" style="--accent:${p.accent};--w:${r[0]};--h:${r[1]}"`
       + (dup ? ` tabindex="-1" aria-hidden="true"` : ` aria-label="${esc(L.openProject + ": " + p.title)}"`) + `>`
-      + `<img src="./reel/${slug}-${set}.webp" width="${r[0]}" height="${r[1]}" alt="" loading="lazy" decoding="async"></button>`;
+      + `<img src="${ROOT}reel/${slug}-${set}.webp" width="${r[0]}" height="${r[1]}" alt="" loading="lazy" decoding="async"></button>`;
   };
   $$(".reel-row", reel).forEach((row, k) => {
     const set = row.dataset.set, list = order[set].filter(s => REEL[s]);
@@ -33,7 +33,9 @@ function initHero() {
   /* only the tiles that actually open on screen: rows that are shown, and only as many tiles as cross
      the screen's width; the top row asks first, the rest of the reel loads lazily behind them */
   const first = [];
-  $$(".reel-row", reel).filter(row => row.offsetHeight > 0).forEach((row, k) => {
+  /* on a project page the project view opens over the hero: the reel stays lazy and gives way to it */
+  const covered = !!document.documentElement.dataset.open;
+  $$(".reel-row", reel).filter(row => !covered && row.offsetHeight > 0).forEach((row, k) => {
     const h = row.offsetHeight || 140; let wsum = 0;
     for (const t of $$(".reel-tile:not([aria-hidden])", row)) {
       if (wsum > innerWidth * 1.05) break;
@@ -42,7 +44,7 @@ function initHero() {
       i.loading = "eager"; i.fetchPriority = k === 0 ? "high" : "auto"; first.push(i);
     }
   });
-  if (!prefersReduced()) {
+  if (!prefersReduced() && !covered) {
     reel.classList.add("is-waiting");
     const go = () => reel.classList.remove("is-waiting");
     Promise.race([
@@ -56,7 +58,7 @@ function initHero() {
   const pour = slug => {
     if (!hero || slug === filled) return;
     filled = slug; clearTimeout(fillT);
-    const go = () => { hero.style.setProperty("--hfill", `url("./reel/${slug}-a.webp")`); hero.classList.add("is-filled"); };
+    const go = () => { hero.style.setProperty("--hfill", `url("${ROOT}reel/${slug}-a.webp")`); hero.classList.add("is-filled"); };
     if (hero.classList.contains("is-filled") && !prefersReduced()) { hero.classList.remove("is-filled"); fillT = setTimeout(go, 380); }
     else go();
   };

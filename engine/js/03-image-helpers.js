@@ -7,12 +7,12 @@ function sheet(slug) {
     return { n: i + 1, w, h, r: w / h };
   });
 }
-const src = (slug, n) => `./projects/${slug}/${String(n).padStart(2, "0")}.webp`;
+const src = (slug, n) => `${ROOT}projects/${slug}/${String(n).padStart(2, "0")}.webp`;
 
 /* Index thumbnails written by tools/build-assets.py. The 1600px original
    stays the src, so a missing thumbnail degrades instead of breaking; the
    browser picks the 900px file for the small slots the index actually uses. */
-const thumb = slug => `./thumbs/${slug}.webp`;
+const thumb = slug => `${ROOT}thumbs/${slug}.webp`;
 /* phones take the 900px cover: crisp at 3× on a 390px screen, about a third of the weight of the full plate */
 const COVER_SIZES = "(max-width: 620px) 300px, (max-width: 999px) 92vw, 58vw";
 function coverAttrs(p, cov) {

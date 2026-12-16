@@ -21,14 +21,14 @@ function plateHTML(p, eager, lead, place) {
   const s = SHOW[p.slug], land = lead || isLand(p.slug);
   const load = `loading="${eager ? "eager" : "lazy"}" decoding="async"`;
   const img = lead
-    ? `<img class="plate-img" src="./lead/${p.slug}-1600.webp" srcset="./lead/${p.slug}-800.webp 800w, ./lead/${p.slug}-1600.webp 1600w" sizes="(min-width: 1000px) 64vw, 100vw" width="1600" height="1000" alt="${esc(p.title)} — the range in use, ${L.workAlt}" ${load}>`
-    : `<img class="plate-img" src="./show/${p.slug}-900.webp" srcset="./show/${p.slug}-900.webp 900w, ./show/${p.slug}-1200.webp 1200w" sizes="${land ? "(min-width: 1000px) 56vw" : "(min-width: 1000px) 40vw"}, (min-width: 621px) ${land ? "92vw" : "46vw"}, 100vw" width="${s[1]}" height="${s[2]}" alt="${esc(p.title)} — ${L.workAlt}" ${load}>`;
+    ? `<img class="plate-img" src="${ROOT}lead/${p.slug}-1600.webp" srcset="${ROOT}lead/${p.slug}-800.webp 800w, ${ROOT}lead/${p.slug}-1600.webp 1600w" sizes="(min-width: 1000px) 64vw, 100vw" width="1600" height="1000" alt="${esc(p.title)} — the range in use, ${L.workAlt}" ${load}>`
+    : `<img class="plate-img" src="${ROOT}show/${p.slug}-900.webp" srcset="${ROOT}show/${p.slug}-900.webp 900w, ${ROOT}show/${p.slug}-1200.webp 1200w" sizes="${land ? "(min-width: 1000px) 56vw" : "(min-width: 1000px) 40vw"}, (min-width: 621px) ${land ? "92vw" : "46vw"}, 100vw" width="${s[1]}" height="${s[2]}" alt="${esc(p.title)} — ${L.workAlt}" ${load}>`;
   const ar = lead ? "16 / 10" : `${s[1]} / ${s[2]}`;
   const pl = place ? `;--gc:${place.gc};--mt:${place.mt}` : "";
   return `<button class="plate rise ${land ? "plate--land" : "plate--port"}${lead ? " plate--lead" : ""}${place && place.right ? " is-right" : ""}" type="button" data-slug="${p.slug}" data-show="${lead ? 0 : s[0]}" style="--accent:${p.accent};--ar:${ar}${pl}" aria-label="${esc(label)}">
   <span class="plate-frame">
     ${img}
-    <span class="plate-tag" style="${zoomVars(p.slug).slice(1)}"><img src="./tags/${p.slug}.webp" width="400" height="300" alt="" loading="lazy" decoding="async"></span>
+    <span class="plate-tag" style="${zoomVars(p.slug).slice(1)}"><img src="${ROOT}tags/${p.slug}.webp" width="400" height="300" alt="" loading="lazy" decoding="async"></span>
     <span class="plate-cue" aria-hidden="true">Open <span lang="zh-Hant">開啟</span></span>
   </span>
   <span class="plate-foot"><span class="plate-name">${esc(p.title)}</span><span class="plate-scope">${pair(p.scope)}</span></span>
@@ -97,7 +97,7 @@ function renderIndex() {
 function initBreaks(scope) {
   const bands = $$(".wk-break", scope);
   if (!bands.length) return;
-  const load = b => b.style.setProperty("--kimg", `url("./reel/${b.dataset.kal}.webp")`);
+  const load = b => b.style.setProperty("--kimg", `url("${ROOT}reel/${b.dataset.kal}.webp")`);
   if (!("IntersectionObserver" in window)) return bands.forEach(load);
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { load(e.target); io.unobserve(e.target); } }), { rootMargin: "120% 0px" });
   bands.forEach(b => io.observe(b));

@@ -2,6 +2,15 @@
  * 12. BOOT
  * ------------------------------------------------------------------ */
 $("#year").textContent = new Date().getFullYear();
+/* a project page (/work/<slug>/, marked on <html data-open>) or a link to #<slug> opens that project */
+const openBySlug = slug => {
+  if (!PROJECTS.some(p => p.slug === slug) || (active && active.slug === slug)) return;
+  openProject(slug, $(`#project-index [data-slug="${slug}"]`));
+};
+const fromHash = () => openBySlug(decodeURIComponent(location.hash.slice(1)));
+/* on a project page the project comes first: its view opens before the page underneath is built */
+const bootSlug = document.documentElement.dataset.open;
+if (bootSlug) { quickOpening = true; openBySlug(bootSlug); quickOpening = false; }
 initReveals();          /* observers first, so the index can register with them */
 renderFilters();
 renderIndex();
@@ -19,12 +28,5 @@ const later = () => { initChapters(); initDimensions(); initViews(); initKaleido
 if (location.hash && location.hash !== "#top") later();
 else if ("requestIdleCallback" in window) requestIdleCallback(later, { timeout: 800 });
 else setTimeout(later, 250);
-/* a link to #<slug> opens that project, on arrival and when the hash changes later */
-const fromHash = () => {
-  const slug = decodeURIComponent(location.hash.slice(1));
-  if (!PROJECTS.some(p => p.slug === slug)) return;
-  if (active && active.slug === slug) return;
-  openProject(slug, $(`#project-index [data-slug="${slug}"]`));
-};
-fromHash();
+if (!bootSlug) fromHash();
 addEventListener("hashchange", fromHash);

@@ -40,14 +40,17 @@ function fillDialog(p) {
   watchImages(dBody);
 }
 
-/* the address follows the open project (#slug), so a project can be copied and sent;
-   replaceState keeps Back meaning "leave the site", not "step through every project looked at" */
-const PAGE_TITLE = document.title;
+/* the address follows the open project, so a project can be copied and sent: its own page
+   (/work/<slug>/) when the site has project pages, else #slug. replaceState keeps Back meaning
+   "leave the site", not "step through every project looked at" */
+const projectURL = p => SITE.pages ? new URL(`work/${p.slug}/`, ROOT).href : "#" + p.slug;
+const onProjectAddress = () => PROJECTS.some(x => location.hash === "#" + x.slug || location.pathname.endsWith(`/work/${x.slug}/`));
 function markAddress(p) {
-  const onProject = PROJECTS.some(x => "#" + x.slug === location.hash);
-  if (p ? location.hash === "#" + p.slug : !onProject) { document.title = p ? `${p.title} — ${SITE.name}` : PAGE_TITLE; return; }
-  try { history.replaceState(null, "", p ? "#" + p.slug : location.pathname + location.search); } catch (_) {}
-  document.title = p ? `${p.title} — ${SITE.name}` : PAGE_TITLE;
+  document.title = p ? `${p.title} — ${SITE.name}` : SITE.title;
+  try {
+    if (p) { const want = new URL(projectURL(p), location.href).href; if (want !== location.href) history.replaceState(null, "", want); }
+    else if (onProjectAddress()) history.replaceState(null, "", location.pathname.includes("/work/") ? ROOT : location.pathname + location.search);
+  } catch (_) {}
 }
 function showProject(p) {
   active = p;

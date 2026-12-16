@@ -1,0 +1,14 @@
+
+/* ==================================================================
+   PROJECT PAGE — the plain text of a project on its own page (/work/<slug>/).
+   Shown when scripts are off and read by search engines and link previews;
+   with scripts on, the project view opens over it at once.
+   ================================================================== */
+.project-static { padding: calc(var(--bar) + 2rem) var(--pad) 3rem; max-width: 72rem; }
+.js .project-static { display: none; }
+.project-static h1 { font: 700 clamp(2.4rem, 8vw, 5rem)/.95 var(--display); letter-spacing: -.04em; margin: .6rem 0 .8rem; }
+.ps-kicker, .ps-scope, .ps-nav { font: 500 .75rem/1.6 var(--mono); letter-spacing: .06em; color: var(--muted); }
+.ps-desc { max-width: 62ch; margin-top: 1rem; }
+.ps-images { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--gap); margin: 2rem 0; }
+.ps-images img { width: 100%; height: auto; background: var(--paper-2); }
+.ps-nav { display: flex; justify-content: space-between; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
