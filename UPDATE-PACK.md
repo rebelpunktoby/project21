@@ -40,14 +40,14 @@ so the site never drifts.
     python3 tools/intake.py update-pack/kokoa --replace       # whole new set (old one kept as projects/<slug>.bak/)
 
 `intake.py` numbers the images into `projects/<slug>/01…NN.webp`, adds the
-PROJECTS entry in `site.js`, then runs `tools/build.py`. That builds every
+entry in `content/projects.json`, then runs `tools/build.py`. That builds every
 derived image (Work grid piece, pinned label, hero reel strips, chapter lead
 crop) and the manifest. Run `python3 tools/build.py` again after any manual
 edit.
 
 ## 3. The choices worth a human look
 
-`tools/picks.json` records, per project:
+`content/picks.json` records, per project:
 
 | pick | what it is |
 |---|---|
@@ -61,8 +61,8 @@ New projects get these picked automatically, by colour and detail, and written
 back. Look at the Work grid. If the opening piece isn't the strongest, change
 `show` to another image number and run `python3 tools/build.py`.
 
-To make a project lead its chapter, set `lead` in picks.json and the `lead:`
-slug for that category in `CHAPTER` in `site.js`. The chapter's one-line
+To make a project lead its chapter, set `lead` in picks.json and the `lead`
+slug for that chapter in `content/chapters.json`. The chapter's one-line
 description sits there too (EN + 繁中), so read it again when a chapter gains
 a new kind of work.
 
@@ -81,7 +81,7 @@ Never delete `CNAME`. Never push without the owner's "p".
 > Take the update pack in `update-pack/` into the PROJECT21 site (repo
 > rebelpunktoby/project21). Follow UPDATE-PACK.md exactly: `tools/intake.py` for
 > each folder, then look at the Work grid at 1440 and 390 and adjust
-> `tools/picks.json` (`show`, `reel`) if a weaker piece was chosen. Write any
+> `content/picks.json` (`show`, `reel`) if a weaker piece was chosen. Write any
 > missing EN / 繁中 text only from facts in the pack; anything unverifiable
 > goes to NOTES-to-confirm.md and the project stays `draft: true`. Keep like
 > with like in the order. Run `tools/audit.py` until "✓ all clear", sync the

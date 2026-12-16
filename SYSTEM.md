@@ -9,16 +9,22 @@ site.js 104 KB (35 KB gz) · fonts 92 KB · 14 projects, 255 images.
 
 ## 1. Layers
 
+Since Dec 2026 the site is built from the 21 kit (KIT.md): `tools/build.py`
+assembles `index.html`, `styles.css` and `site.js` from the sources below.
+
 | layer | where | generic or PROJECT21-only |
 |---|---|---|
-| Content: projects, text, picks | `PROJECTS` + `L` + `CHAPTER` in site.js, `tools/picks.json`, `projects/` | PROJECT21-only |
-| Manifest: image sizes, show/reel/rich/sat | generated block at the top of site.js | generated |
-| Tokens: colour, type, spacing, motion | `:root` in styles.css | generic, values per brand |
-| Page: hero → Work → Contact → kaleidoscope → Studio → Services → close-call → footer | index.html | generic order, own copy |
-| Behaviours | site.js §5–12 | generic |
-| Tools: intake, build, audit | `tools/` | generic |
+| Config: name, colours, fonts, hero lines, section order | `site.config.json` | PROJECT21-only |
+| Content: projects, chapters, strings, picks | `content/*.json`, `projects/` | PROJECT21-only |
+| Site parts: wordmark, sections' copy, structured data | `site/mark.svg`, `site/sections/*.html`, `site/head.html` | PROJECT21-only |
+| Manifest: image sizes, show/reel/rich/sat | `content/manifest.json`, inlined at the top of site.js | generated |
+| Tokens: colour, type, spacing, motion | `:root`, generated from the config | generic, values per site |
+| Page template: head, header, hero, Work, dialog, footer | `engine/index.template.html` | generic |
+| Styles | `engine/css/01…22-*.css` (+ `site/css/`) | generic |
+| Behaviours | `engine/js/01…17-*.js` | generic |
+| Tools: intake, build, audit, parity, new-site | `tools/` | generic |
 
-## 2. Tokens (styles.css `:root`)
+## 2. Tokens (`:root`, from `site.config.json`)
 - **Paper / ink:** `--paper #F2F0EA`, `--paper-2 #E8E5DC` (plate field),
   `--ink #131310`, dark ground `#1B1B17`, `--muted #5E5D55` (6:1 on paper).
   Secondary text never sits below 4.5:1.
@@ -74,25 +80,26 @@ site.js 104 KB (35 KB gz) · fonts 92 KB · 14 projects, 255 images.
 - `tools/audit.py` must end "✓ all clear" before a push, and again against
   the live site after it.
 
-## 6. Where things live in site.js
-| § | what |
+## 6. Where things live in the engine
+
+| `engine/js/` | what |
 |---|---|
-| 1 | MANIFEST (generated) |
-| 2 | PROJECTS |
-| 3 | strings `L` |
-| 4 | state |
-| 5 | image helpers |
-| 6 | Work index: `CHAPTER`, `plateHTML`, `placeRow`, `renderIndex`, filters |
-| 7 | case sequencing |
-| 8 | dialog, case kaleidoscope, swap |
-| 9 | Read sheet |
-| 10 | orientation, hero travel, page-up, header tuck |
-| 10a | reel |
-| 10c | kaleidoscope |
-| 10e | dimensions |
-| 10f | Flow view |
-| 10g | name frame |
-| 10d | weather |
-| 10b | thread |
-| 11 | reveals |
-| 12 | boot |
+| 01-content | where the generated content block goes (SITE, manifest, PROJECTS, CHAPTER, L) |
+| 02-state | state, `$`, the shared scroll value `SY` |
+| 03-image-helpers | `sheet`, `src`, `imgTag`, `pair` / `duo` |
+| 04-project-index | Work chapters: `plateHTML`, `placeRow`, `renderIndex`, filters |
+| 05-case-study-sequencing | how a project's images are grouped and hung |
+| 06-case-study-dialog | the project view, its kaleidoscope, Prev / Next |
+| 07-read | Read sheet |
+| 08-orientation | `geo` cache, hero travel, page-up, header tuck, active nav |
+| 09-hero-reel | the reel and the artwork fill |
+| 10-kaleidoscope · 11-dimensions · 12-flow | canvas band, Work backdrop, Flow view |
+| 13-name-frame · 14-living-background · 15-accent-thread | the ring of names, colour weather, header thread |
+| 16-motion | reveals, image error fallback |
+| 17-boot | start order: hero first, the rest when idle |
+
+`engine/css/` follows the page: 01-base, 02-living-background, 03-header,
+04-hero, 05-chapters, 06-work, 07-sales, 08-project-view-type,
+09-kaleidoscope, 10-flow, 11-studio, 12-services, 13-contact, 14-footer,
+15-case-study, 16-view-transition, 17-the-case, 18-error-state, 19-reveals,
+20-responsive, 21-reduced-motion, 22-print.
