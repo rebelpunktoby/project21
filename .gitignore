@@ -2,3 +2,4 @@
 update-pack/
 projects/*.bak/
 __pycache__/
+parity/
