@@ -1116,7 +1116,7 @@ function initChapters() {
   /* the page's height is measured when it changes, not on every frame */
   let max = 0;
   const measureMax = () => { max = document.documentElement.scrollHeight - innerHeight; };
-  measureMax();
+  if (!("ResizeObserver" in window)) measureMax();
   if ("ResizeObserver" in window) new ResizeObserver(() => { measureMax(); update(); }).observe(document.body);
   addEventListener("resize", measureMax);
   const update = () => {
@@ -1156,8 +1156,18 @@ function initHero() {
     row.innerHTML = `<div class="reel-track" style="--n:${list.length}">${once}${twice}</div>`;
     row.classList.add(k % 2 ? "is-rtl" : "is-ltr");
   });
-  /* the first row's first tiles load at once, so the hero never opens empty */
-  $$(".reel-row:first-child .reel-tile img", reel).slice(0, 5).forEach(i => { i.loading = "eager"; });
+  /* the tiles that open on screen load at once and are decoded before the rows start to run,
+     so the reel never slides in half-empty; each row fades up in turn (at most 1.6 s of waiting) */
+  const first = $$(".reel-row", reel).flatMap(row => $$(".reel-tile:not([aria-hidden]) img", row).slice(0, 5));
+  first.forEach(i => { i.loading = "eager"; i.fetchPriority = "high"; });
+  if (!prefersReduced()) {
+    reel.classList.add("is-waiting");
+    const go = () => reel.classList.remove("is-waiting");
+    Promise.race([
+      Promise.all(first.map(i => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}))),
+      new Promise(r => setTimeout(r, 1600))
+    ]).then(() => requestAnimationFrame(go));
+  }
   const hero = reel.closest(".hero");
   let fillT = 0, filled = "";
   /* the outlined line takes the piece's artwork: fade out, swap the picture, fade back in */
@@ -1882,7 +1892,6 @@ $("#year").textContent = new Date().getFullYear();
 initReveals();          /* observers first, so the index can register with them */
 renderFilters();
 renderIndex();
-initChapters();
 initHeaderTuck();
 initNavRoom();
 initHeroTravel();
@@ -1890,7 +1899,10 @@ initPageUp();
 weather = initWeather();   /* before the hero, which sets the first colour */
 nameFrame = initNameFrame();
 initHero();
-initDimensions();
-initViews();
-initKaleido();
 watchImages(document);
+/* everything below the first screen waits until the hero has painted and the browser is idle,
+   so the opening frames go to the headline and the reel (at once if the address points further down) */
+const later = () => { initChapters(); initDimensions(); initViews(); initKaleido(); };
+if (location.hash && location.hash !== "#top") later();
+else if ("requestIdleCallback" in window) requestIdleCallback(later, { timeout: 800 });
+else setTimeout(later, 250);
