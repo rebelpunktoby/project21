@@ -1,0 +1,48 @@
+[
+  {
+    "id": "consumer",
+    "label": {
+      "en": "Consumer & Retail",
+      "zh": "消費與零售"
+    },
+    "lead": "kokoa",
+    "tint": "#D9541F",
+    "side": "right",
+    "line": {
+      "en": "Chocolate and tea; fragrance and haircare; accessories and everyday goods. Each has to be found on a shelf at a glance, and the whole range still has to speak one language.",
+      "zh": "巧克力與茶；香氛與護髮；飾品與日常用品。要在貨架上一眼被找到，整條產品線還得說同一種話。"
+    }
+  },
+  {
+    "id": "food",
+    "label": {
+      "en": "Food & Beverage",
+      "zh": "餐飲"
+    },
+    "lead": "jiajia-cafe",
+    "tint": "#C4452E",
+    "side": "left",
+    "kal": "jiajia-cafe-c",
+    "tone": "dark",
+    "line": {
+      "en": "Coffee and Thai tea; durian and ice cream; a family kitchen. Brands that are tasted before they are read.",
+      "zh": "咖啡與泰式茶飲；榴槤與雪糕；一間家常餐館。先被嚐到，才被讀懂的品牌。"
+    }
+  },
+  {
+    "id": "experiment",
+    "label": {
+      "en": "Experiments",
+      "zh": "實驗項目"
+    },
+    "lead": null,
+    "tint": "#6E8091",
+    "kal": "a8-recording-c",
+    "kpos": "112% 210% / 60% auto",
+    "ground": "lines",
+    "line": {
+      "en": "Identity for a music studio, and studies of our own: where a new graphic language gets tried first.",
+      "zh": "為音樂工作室做的識別，與我們自己的研究：新的圖像語言，先在這裡試。"
+    }
+  }
+]

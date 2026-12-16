@@ -1,0 +1,248 @@
+[
+  {
+    "slug": "kokoa",
+    "title": "KOKOA",
+    "category": "consumer",
+    "cover": 1,
+    "accent": "#D9541F",
+    "scope": {
+      "en": "Brand identity · Packaging",
+      "zh": "品牌識別 · 包裝設計"
+    },
+    "description": {
+      "en": "A chocolate identity built on saturated colour and geometric abstraction, refusing the category's usual language of indulgence. Each flavour reads as its own graphic statement, and the range still holds together as a shelf.",
+      "zh": "以高飽和色彩與幾何抽象建構的巧克力識別，捨棄品類慣用的甜膩語彙。每一種口味都是獨立的圖形宣言，整個系列在貨架上仍是完整的一組。"
+    }
+  },
+  {
+    "slug": "chronomist",
+    "title": "CHRONOMIST",
+    "category": "consumer",
+    "cover": 25,
+    "accent": "#6E8091",
+    "zoom": [
+      1.15,
+      "50% 50%"
+    ],
+    "scope": {
+      "en": "Strategy · Identity · Packaging",
+      "zh": "品牌策略 · 品牌識別 · 包裝設計"
+    },
+    "description": {
+      "en": "A white tea brand held to time, mist, and mountain. The design stays quiet so the leaf stays legible, moving an old category into modern life without costuming it as heritage.",
+      "zh": "一個以時間、雲霧與山野為底的白茶品牌。設計保持安靜，讓茶葉本身清晰可辨；將古老品類帶進現代生活，而不將它裝扮成懷舊符號。"
+    }
+  },
+  {
+    "slug": "sorelle",
+    "title": "SORELLE",
+    "category": "consumer",
+    "cover": 22,
+    "accent": "#8B9350",
+    "scope": {
+      "en": "Brand identity · Packaging",
+      "zh": "品牌識別 · 包裝設計"
+    },
+    "description": {
+      "en": "A haircare system that uses line, geometry, and botanical marks as scent codes, so the range can be navigated before it is read. Translucent colour and disciplined form keep a daily routine feeling unhurried.",
+      "zh": "以線條、幾何與植物符號作為香型編碼的洗護系統，讓使用者在閱讀文字之前就能辨識產品。清透的色彩與克制的形態，讓日常保養維持從容的節奏。"
+    }
+  },
+  {
+    "slug": "ethereal",
+    "title": "ETHEREAL",
+    "category": "consumer",
+    "cover": 19,
+    "accent": "#B5761C",
+    "zoom": [
+      1.12,
+      "50% 68%"
+    ],
+    "scope": {
+      "en": "Identity · Packaging · Cultural translation",
+      "zh": "品牌識別 · 包裝設計 · 文化轉譯"
+    },
+    "description": {
+      "en": "The Chinese Five Elements rebuilt as a fragrance world for Middle Eastern audiences. Abstract symbols, material texture, and ritual detail carry the idea across two cultures without flattening either one.",
+      "zh": "將中國五行重新建構為面向中東市場的香氛世界。抽象符號、材質肌理與儀式細節承載整個概念，讓它跨越兩種文化，而不削弱其中任何一方。"
+    }
+  },
+  {
+    "slug": "elia-k",
+    "title": "ELIA K",
+    "category": "consumer",
+    "cover": 27,
+    "accent": "#7C8B99",
+    "zoom": [
+      1.1,
+      "50% 45%"
+    ],
+    "scope": {
+      "en": "Brand identity · Packaging",
+      "zh": "品牌識別 · 包裝設計"
+    },
+    "description": {
+      "en": "Scent treated as an experiment rather than a luxury. Industrial materials, laboratory precision, and atmospheric imagery build a colder, more exact grammar for contemporary aromatics.",
+      "zh": "將氣味視為一場實驗，而非奢侈品。工業材質、實驗室般的精度與氛圍影像，為當代香氛建立一套更冷冽、更精確的視覺語法。"
+    }
+  },
+  {
+    "slug": "birray",
+    "title": "BIRRAY",
+    "category": "consumer",
+    "cover": 17,
+    "accent": "#6E5340",
+    "zoom": [
+      1.75,
+      "50% 56%"
+    ],
+    "scope": {
+      "en": "Brand identity · Art direction",
+      "zh": "品牌識別 · 藝術指導"
+    },
+    "description": {
+      "en": "Birds and halos, drawn as a single soft mark. Custom lettering, warm light, and tactile finishes give the brand an artistic edge while keeping it approachable enough to live on a counter.",
+      "zh": "飛鳥與光暈，收攏為一枚柔軟的標誌。定製字體、暖調光線與具觸感的工藝，讓品牌保有藝術性，同時足夠親近，能自然地放在檯面上。"
+    }
+  },
+  {
+    "slug": "nice-day",
+    "title": "NICE DAY",
+    "category": "consumer",
+    "cover": 15,
+    "accent": "#8A7355",
+    "zoom": [
+      1.15,
+      "50% 50%"
+    ],
+    "scope": {
+      "en": "Brand identity · Packaging",
+      "zh": "品牌識別 · 包裝設計"
+    },
+    "description": {
+      "en": "A sustainable lifestyle range where restraint is the argument. Quiet typography, uncoated materials, and objects that are genuinely useful make the responsible choice the easy one.",
+      "zh": "一個以克制作為主張的永續生活系列。安靜的字體、未經塗佈的材質，以及真正實用的物件，讓負責任的選擇成為最輕鬆的選擇。"
+    }
+  },
+  {
+    "slug": "jiajia-cafe",
+    "title": "JIAJIA CAFE",
+    "category": "food",
+    "cover": 21,
+    "accent": "#D33A33",
+    "scope": {
+      "en": "Identity · Campaign · Packaging",
+      "zh": "品牌識別 · 活動視覺 · 包裝設計"
+    },
+    "description": {
+      "en": "Coffee as pressure release. High-saturation graphics and comic-strip absurdity build a parallel city where the cup is a short, deliberate break from the working day.",
+      "zh": "把咖啡當作情緒的出口。高飽和圖形與漫畫式的荒謬感，建構出一座平行城市，讓每一杯都是工作日裡短暫而刻意的中斷。"
+    }
+  },
+  {
+    "slug": "tamkoko",
+    "title": "TAMKOKO",
+    "category": "food",
+    "cover": 21,
+    "accent": "#4E6B3E",
+    "zoom": [
+      1.08,
+      "50% 45%"
+    ],
+    "scope": {
+      "en": "Strategy · Identity · Retail experience",
+      "zh": "品牌策略 · 品牌識別 · 零售體驗"
+    },
+    "description": {
+      "en": "Thai tea rebuilt around provenance and the tea garden itself. Garden green, warm spice accents, and a hand-drawn wordmark connect a specific place to a fast, modern service format.",
+      "zh": "以產地與茶園本身為核心，重新建構泰式茶飲品牌。茶園綠、香料暖色與手繪字標，將具體的地方感連結到快速而現代的服務型態。"
+    }
+  },
+  {
+    "slug": "durreal",
+    "title": "DURREAL",
+    "category": "food",
+    "cover": 19,
+    "accent": "#96682C",
+    "scope": {
+      "en": "Strategy · Identity · Packaging",
+      "zh": "品牌策略 · 品牌識別 · 包裝設計"
+    },
+    "description": {
+      "en": "A durian brand shaped by Pahang's geology, monsoon, and rainforest. Deep material tones and sculptural packaging reframe a divisive, intensely regional flavour as something worth paying for.",
+      "zh": "以彭亨的地質、季風與雨林為形塑基礎的榴槤品牌。濃厚的材質色調與具雕塑感的包裝，將一種評價兩極、地域性極強的風味，重新定位為值得付出高價的體驗。"
+    }
+  },
+  {
+    "slug": "white-and-white",
+    "title": "WHITE AND WHITE",
+    "category": "food",
+    "cover": 21,
+    "accent": "#7E8A92",
+    "scope": {
+      "en": "Identity · Packaging · Retail",
+      "zh": "品牌識別 · 包裝設計 · 零售空間"
+    },
+    "description": {
+      "en": "Ice cream taken from the rarity of snow above the treeline. A narrow palette and a lot of air make the product look cold, precise, and quietly expensive.",
+      "zh": "從林線之上、雪的稀有感出發的冰淇淋品牌。收窄的色彩與大量留白，讓產品看起來清冷、精準，並且安靜地昂貴。"
+    }
+  },
+  {
+    "slug": "baoshu-shigaa",
+    "title": "BAOSHU SIHGAA",
+    "category": "food",
+    "cover": 14,
+    "accent": "#A81F32",
+    "zoom": [
+      1.45,
+      "50% 62%"
+    ],
+    "scope": {
+      "en": "Strategy · Identity · Hospitality",
+      "zh": "品牌策略 · 品牌識別 · 餐飲體驗"
+    },
+    "description": {
+      "en": "A restaurant built on the Xie family's cooking. Vernacular signage, seal reds, and the language of a working kitchen turn family memory into a system that front-of-house staff can actually run.",
+      "zh": "一間建立在謝氏家族廚藝之上的餐廳。民間招牌語彙、印章紅與灶台上的真實語言，把家族記憶轉化為第一線人員能夠實際執行的系統。"
+    }
+  },
+  {
+    "slug": "a8-recording",
+    "title": "A8 RECORDING",
+    "category": "experiment",
+    "cover": 9,
+    "accent": "#B9BE12",
+    "zoom": [
+      1.2,
+      "50% 50%"
+    ],
+    "scope": {
+      "en": "Brand identity · Art direction",
+      "zh": "品牌識別 · 藝術指導"
+    },
+    "description": {
+      "en": "An independent recording studio identity for musicians who release faster than a traditional label can move. Modular graphics and hard colour carry the energy of R&B, electronic music, and the New York independent scene.",
+      "zh": "為發行速度遠快於傳統廠牌的音樂人所打造的獨立錄音室識別。模組化圖形與硬派色彩，承載 R&B、電子音樂與紐約獨立音樂場景的能量。"
+    }
+  },
+  {
+    "slug": "zoom-nature",
+    "title": "ZOOM NATURE",
+    "category": "experiment",
+    "cover": 6,
+    "accent": "#B5763C",
+    "zoom": [
+      1.9,
+      "50% 50%"
+    ],
+    "scope": {
+      "en": "Experimental identity · Art direction",
+      "zh": "實驗識別 · 藝術指導"
+    },
+    "description": {
+      "en": "A self-directed study of the rhythms shared by music, landscape, and machines. Organic silhouettes and modular forms slide between terrain, signal, and sound.",
+      "zh": "一項自主發起的研究，探索音樂、地景與機械之間共通的節奏。有機輪廓與模組化形態，在地形、訊號與聲音之間來回滑動。"
+    }
+  }
+]

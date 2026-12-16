@@ -16,7 +16,7 @@ What it does
      them projects/<slug>/01.webp … NN.webp. The originals in the pack are untouched.
   2. The title plate (the 4:3 image with the logotype) is the file whose name contains
      "cover" or "title", or brief.json's "cover", or --cover <file or number>.
-  3. For a new project, adds its entry to PROJECTS in site.js next to the others in its
+  3. For a new project, adds its entry to content/projects.json next to the others in its
      category. If the brief is missing any English or Chinese text, the entry goes in as
      draft: true, so it stays off the site until the text is written.
   4. Runs tools/build.py, which makes every derived image and updates the manifest.
@@ -34,9 +34,8 @@ except ImportError:
     HEIC = ()
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE_JS = os.path.join(ROOT, "site.js")
+PROJECTS_JSON = os.path.join(ROOT, "content", "projects.json")
 EXT = (".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".bmp") + HEIC
-CATEGORIES = ("consumer", "food", "experiment")
 natural = lambda s: [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", s)]
 
 
@@ -76,8 +75,9 @@ def main():
     brief_path = os.path.join(pack, "brief.json")
     brief = json.load(open(brief_path, encoding="utf-8")) if os.path.exists(brief_path) else {}
 
-    site = open(SITE_JS, encoding="utf-8").read()
-    exists = re.search(r'slug:\s*"' + re.escape(slug) + '"', site) is not None
+    projects = json.load(open(PROJECTS_JSON, encoding="utf-8"))
+    chapters = [c["id"] for c in json.load(open(os.path.join(ROOT, "content", "chapters.json"), encoding="utf-8"))]
+    exists = any(p["slug"] == slug for p in projects)
     dest = os.path.join(ROOT, "projects", slug)
     have = sorted(f for f in os.listdir(dest) if re.fullmatch(r"\d\d\.webp", f)) if os.path.isdir(dest) else []
     if (exists or have) and not (a.append or a.replace):
@@ -118,26 +118,22 @@ def main():
 
     if not exists:
         cat = brief.get("category")
-        if cat not in CATEGORIES:
-            sys.exit(f"✗ brief.json needs \"category\": one of {CATEGORIES}")
+        if cat not in chapters:
+            sys.exit(f"✗ brief.json needs \"category\": one of {chapters}")
         title = brief.get("title") or slug.replace("-", " ").upper()
         sc, de = brief.get("scope") or {}, brief.get("description") or {}
         complete = all([sc.get("en"), sc.get("zh"), de.get("en"), de.get("zh")])
         accent = brief.get("accent") or accent_of([os.path.join(dest, f"{cover_n:02d}.webp")] + written)
-        entry = (f'  {{\n    slug: {js(slug)}, title: {js(title)}, category: {js(cat)}, cover: {cover_n}, accent: {js(accent)},'
-                 + ("" if complete else " draft: true,") + "\n"
-                 f'    scope: {{ en: {js(sc.get("en", "TODO"))}, zh: {js(sc.get("zh", "TODO"))} }},\n'
-                 f'    description: {{\n      en: {js(de.get("en", "TODO"))},\n      zh: {js(de.get("zh", "TODO"))}\n    }}\n  }}')
-        body_start = site.index("const PROJECTS = [")
-        body_end = site.index("\n]", body_start)
+        entry = {"slug": slug, "title": title, "category": cat, "cover": cover_n, "accent": accent,
+                 "scope": {"en": sc.get("en", "TODO"), "zh": sc.get("zh", "TODO")},
+                 "description": {"en": de.get("en", "TODO"), "zh": de.get("zh", "TODO")}}
+        if not complete: entry["draft"] = True
+        # like with like: after the named project, else after the last one in its category
         after = brief.get("after")
-        blocks = list(re.finditer(r"\n  \{\s*\n\s*slug:\s*\"([^\"]+)\".*?\n  \}", site[body_start:body_end], re.S))
-        same = [b for b in blocks if (after and b.group(1) == after) or (not after and re.search(r'category:\s*"' + cat + '"', b.group(0)))]
-        at = body_start + (same[-1].end() if same else blocks[-1].end())
-        site = site[:at] + ",\n" + entry + site[at:]
-        site = site.replace("\n  },\n,\n", "\n  },\n")
-        open(SITE_JS, "w", encoding="utf-8").write(site)
-        print(f"  + PROJECTS: {slug} ({cat}, cover {cover_n}, accent {accent})" + ("" if complete else "  — DRAFT: write its scope and description, then delete draft: true"))
+        same = [i for i, p in enumerate(projects) if (after and p["slug"] == after) or (not after and p["category"] == cat)]
+        projects.insert(same[-1] + 1 if same else len(projects), entry)
+        open(PROJECTS_JSON, "w", encoding="utf-8").write(json.dumps(projects, ensure_ascii=False, indent=2) + "\n")
+        print(f"  + content/projects.json: {slug} ({cat}, cover {cover_n}, accent {accent})" + ("" if complete else "  — DRAFT: write its scope and description, then delete \"draft\": true"))
 
     if not a.no_build:
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build.py")], check=True)

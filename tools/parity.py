@@ -38,6 +38,7 @@ def shoot(url, out):
                 pg.add_init_script("(() => { const o = window.requestAnimationFrame; window.requestAnimationFrame = cb => o.call(window, () => cb(performance.now())); })()")
                 pg.goto(url, wait_until="load")
                 pg.wait_for_timeout(600)
+                pg.clock.pause_at(1765000000000 + 60000)   # from here time moves only when run_for says so
                 pg.clock.run_for(3000)
                 # every image present, so lazy loading can't make two runs differ
                 pg.evaluate("document.querySelectorAll('img[loading=lazy]').forEach(i => i.loading = 'eager')")
@@ -71,10 +72,7 @@ def shoot(url, out):
                     pg.evaluate("document.querySelectorAll('#work img[loading=lazy]').forEach(i => i.loading = 'eager')")
                     until(pg, "[...document.querySelectorAll('#work img')].every(i => i.complete)")
                     for _ in range(4): pg.wait_for_timeout(250); pg.clock.run_for(1500)
-                    # the Flow backdrop is a canvas turned by the real frame clock: hidden for the shot, the layout is what's compared
-                    pg.evaluate("document.querySelectorAll('#work canvas').forEach(c => c.style.visibility = 'hidden')")
                     snap("flow")
-                    pg.evaluate("document.querySelectorAll('#work canvas').forEach(c => c.style.visibility = '')")
                     pg.evaluate("document.querySelector('[data-view=grid]').click()"); pg.clock.run_for(800)
                 # one open project: top, then a later slide
                 slug = pg.evaluate("(PROJECTS.find(p => p.slug === 'ethereal') || PROJECTS[0]).slug")
@@ -114,8 +112,7 @@ def diff(a, b):
         d = np.asarray(ImageChops.difference(ia, ib)).max(axis=2)
         pct = float((d > 8).mean() * 100)
         worst = max(worst, pct)
-        # Flow cards bob on the real frame clock; two runs of the same site differ by about 1 % there
-        if pct > (2.5 if n.endswith('-motion-flow.png') else LIMIT): over.append((n, f"{pct:.2f}%"))
+        if pct > LIMIT: over.append((n, f"{pct:.2f}%"))
     print(f"{len(names)} shots · worst {worst:.3f}% · over {LIMIT}%: {len(over)}")
     for n, w in over: print(f"  ✗ {n}: {w}")
     return 1 if over else 0
