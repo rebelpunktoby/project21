@@ -277,6 +277,61 @@ def assemble_css(config):
     write_if_changed(P("styles.css"), tokens_css(config) + "".join(open(f, encoding="utf-8").read() for f in parts))
 
 
+def render(text, ctx):
+    """{{key}} → ctx[key]; an unknown key is an error, so a typo never ships as literal braces."""
+    def put(m):
+        if m.group(1) not in ctx: sys.exit(f"✗ template asks for {{{{{m.group(1)}}}}} but site.config.json has no value for it")
+        return ctx[m.group(1)]
+    return re.sub(r"\{\{([A-Za-z0-9]+)\}\}", put, text)
+
+
+def page_context(config, strings):
+    from urllib.parse import quote
+    e = lambda t: str(t).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    c, f, hero, nf, rights = config["colors"], config["fonts"], config["hero"], config.get("notFound", {}), config.get("rights", {})
+    first = lambda role: (f.get(role) or [{"file": ""}])[0]["file"]
+    work = next(x for x in config["sections"] if x["id"] == "work")
+    navs = [x for x in config["sections"] if x.get("nav")]
+    w = max(len(x["id"]) for x in navs) + 9
+    ctx = {
+        "lang": config.get("lang", "en"), "locale": config.get("locale", "en_US"), "secondLocale": config.get("secondLocale", "zh_TW"),
+        "name": e(config["name"]), "url": config["url"], "email": e(config["email"]),
+        "mailto": f'mailto:{config["email"]}?subject=' + quote(strings["enquiry"]),
+        "title": e(config["title"]), "description": e(config["description"]),
+        "shareDescription": e(config.get("shareDescription", config["description"])), "shareImageAlt": e(config.get("shareImageAlt", config["name"])),
+        "markLabel": e(config.get("markLabel", config["name"])), "year": str(config.get("year", datetime.date.today().year)),
+        "paper": c["paper"], "ink": c["ink"], "paperRgb": hex_rgb(c["paper"]).replace(" ", ""), "hot": c.get("hot", c["seal"]),
+        "heroLine1": e(hero["lines"][0]), "heroLine2": e(hero["lines"][1]), "heroSecond": e(hero["second"]), "reelLabel": e(hero.get("reelLabel", "Selected work")),
+        "workEn": e(work["nav"]["en"]), "workZh": e(work["nav"]["zh"]),
+        "rightsEn": e(rights.get("en", "")), "rightsZh": e(rights.get("zh", "")),
+        "nfEn": e(nf.get("en", "This page isn't here.")), "nfZh": e(nf.get("zh", "")), "nfLinkEn": e(nf.get("linkEn", "Home")), "nfLinkZh": e(nf.get("linkZh", "")),
+        "fontDisplay": first("display"), "fontText": first("text"), "fontMono": (f.get("mono") or [{"file": ""}])[-1]["file"],
+        "mark": open(P("site", "mark.svg"), encoding="utf-8").read().strip(),
+        "head": open(P("site", "head.html"), encoding="utf-8").read() if os.path.exists(P("site", "head.html")) else "",
+        "preloads": "".join(f'    <link rel="preload" href="./fonts/{x["file"]}" as="font" type="font/woff2" crossorigin>\n'
+                            for role in ("display", "text", "mono") for x in f.get(role, []) if x.get("preload")),
+        "nav": "".join(f'          <a {(chr(104) + "ref=" + chr(34) + "#" + x["id"] + chr(34)).ljust(w)}data-chapter="{x["id"]}">{e(x["nav"]["en"])} <span lang="zh-Hant">{e(x["nav"]["zh"])}</span></a>\n' for x in navs),
+    }
+    return ctx
+
+
+def assemble_html(config, strings):
+    """index.html and 404.html from the engine templates. A site may replace either by putting its own
+    template at site/index.template.html / site/404.template.html, and any section at site/sections/<id>.html."""
+    ctx = page_context(config, strings)
+    pick = lambda *rel: next((P(base, *rel) for base in ("site", "engine") if os.path.exists(P(base, *rel))), None)
+    parts = []
+    for x in config["sections"]:
+        if x["id"] == "work": continue                      # the Work section is the engine's own, in the template
+        f = pick("sections", x["id"] + ".html")
+        if not f: sys.exit(f'✗ section "{x["id"]}" has no site/sections/{x["id"]}.html (or engine/sections/)')
+        parts.append(render(open(f, encoding="utf-8").read(), ctx))
+    ctx["sections"] = "\n".join(parts).rstrip("\n")
+    write_if_changed(P("index.html"), render(open(pick("index.template.html"), encoding="utf-8").read(), ctx))
+    if pick("404.template.html"):
+        write_if_changed(P("404.html"), render(open(pick("404.template.html"), encoding="utf-8").read(), ctx))
+
+
 def assemble_js(block):
     parts = sorted(glob.glob(P("engine", "js", "*.js"))) or [P("engine", "site.src.js")]
     src = "".join(open(f, encoding="utf-8").read() for f in parts)
@@ -339,6 +394,7 @@ def main():
     write_if_changed(P("content", "manifest.json"), json.dumps(man, ensure_ascii=False, indent=1).replace("\n   ", " ").replace("\n  ]", " ]") + "\n")
     assemble_js(content_block(config, live, chapters, strings, man))
     assemble_css(config)
+    assemble_html(config, strings)
 
     if changed and os.path.exists(SITEMAP):
         sm = open(SITEMAP, encoding="utf-8").read()

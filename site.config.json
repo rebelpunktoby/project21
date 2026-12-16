@@ -7,33 +7,102 @@
     "ink": "#131310",
     "ink2": "#1B1B17",
     "muted": "#5E5D55",
-    "seal": "#A8322A"
+    "seal": "#A8322A",
+    "hot": "#D9541F"
   },
   "fonts": {
     "display": [
       {
         "file": "bricolage-700.woff2",
-        "weight": "700"
+        "weight": "700",
+        "preload": true
       }
     ],
     "text": [
       {
         "file": "instrument-sans-var.woff2",
-        "weight": "400 700"
+        "weight": "400 700",
+        "preload": true
       }
     ],
     "mono": [
       {
         "file": "dm-mono-400.woff2",
-        "weight": "400"
+        "weight": "400",
+        "preload": false
       },
       {
         "file": "dm-mono-500.woff2",
-        "weight": "500 700"
+        "weight": "500 700",
+        "preload": true
       }
     ],
     "sansFallback": "\"Helvetica Neue\", Helvetica, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", Arial, sans-serif",
     "monoFallback": "ui-monospace, \"SF Mono\", SFMono-Regular, Menlo, Consolas, \"PingFang TC\", \"Noto Sans TC\", monospace",
     "second": "\"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", \"Helvetica Neue\", Helvetica, sans-serif"
+  },
+  "url": "https://project21design.com/",
+  "lang": "en",
+  "locale": "en_US",
+  "secondLocale": "zh_TW",
+  "title": "PROJECT21 — Design studio in Guangdong, China · 廣東品牌設計工作室",
+  "description": "PROJECT21 is a brand and packaging design studio in Guangdong, China. We build complete brand programs for new tea brands and for retail brands going overseas: KOKOA, SORELLE, ELIA K and more. 廣東品牌與包裝設計工作室。",
+  "shareDescription": "A brand and packaging design studio in Guangdong, China. 廣東品牌與包裝設計工作室。",
+  "shareImageAlt": "KOKOA chocolate packaging by PROJECT21, a design studio in Guangdong, China",
+  "markLabel": "PROJECT21 · 21.( ) Studio",
+  "year": 2026,
+  "hero": {
+    "lines": [
+      "Strategy, made visible.",
+      "Value, made to last."
+    ],
+    "second": "讓策略被看見・讓價值被記住",
+    "reelLabel": "Selected work 精選作品"
+  },
+  "sections": [
+    {
+      "id": "work",
+      "nav": {
+        "en": "Work",
+        "zh": "作品"
+      }
+    },
+    {
+      "id": "contact",
+      "nav": {
+        "en": "Contact",
+        "zh": "聯絡"
+      }
+    },
+    {
+      "id": "kaleido"
+    },
+    {
+      "id": "studio",
+      "nav": {
+        "en": "Studio",
+        "zh": "工作室"
+      }
+    },
+    {
+      "id": "services",
+      "nav": {
+        "en": "Services",
+        "zh": "服務"
+      }
+    },
+    {
+      "id": "close-call"
+    }
+  ],
+  "rights": {
+    "en": "Work shown is by PROJECT21; brand names and marks belong to their owners.",
+    "zh": "作品由 PROJECT21 設計，品牌名稱與標誌歸各自所有者。"
+  },
+  "notFound": {
+    "en": "This page isn't here. The work is.",
+    "zh": "這一頁不在，作品都在。",
+    "linkEn": "See the work",
+    "linkZh": "看作品"
   }
 }
