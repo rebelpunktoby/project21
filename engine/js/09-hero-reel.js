@@ -21,8 +21,11 @@ function initHero() {
   };
   $$(".reel-row", reel).forEach((row, k) => {
     const set = row.dataset.set, list = order[set].filter(s => REEL[s]);
-    const once = list.map(s => tile(s, set, false)).join(""), twice = list.map(s => tile(s, set, true)).join("");
-    row.innerHTML = `<div class="reel-track" style="--n:${list.length}">${once}${twice}</div>`;
+    /* a small site repeats its pieces until a row is long enough to cross a wide screen */
+    const reps = Math.max(1, Math.ceil(8 / Math.max(1, list.length)));
+    const run = dupFrom => Array.from({ length: reps }, (_, i) => list.map(s => tile(s, set, i >= dupFrom)).join("")).join("");
+    const once = run(1), twice = run(0);
+    row.innerHTML = `<div class="reel-track" style="--n:${list.length * reps}">${once}${twice}</div>`;
     row.classList.add(k % 2 ? "is-rtl" : "is-ltr");
   });
   /* the tiles that open on screen load at once and are decoded before the rows start to run,
