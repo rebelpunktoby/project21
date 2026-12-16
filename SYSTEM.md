@@ -20,6 +20,7 @@ assembles `index.html`, `styles.css` and `site.js` from the sources below.
 | Manifest: image sizes, show/reel/rich/sat | `content/manifest.json`, inlined at the top of site.js | generated |
 | Tokens: colour, type, spacing, motion | `:root`, generated from the config | generic, values per site |
 | Page template: head, header, hero, Work, dialog, footer | `engine/index.template.html` | generic |
+| Project pages: `work/<slug>/` + share image `og/<slug>.jpg` | built from the same template (KIT.md, "Project pages") | generated |
 | Styles | `engine/css/01…22-*.css` (+ `site/css/`) | generic |
 | Behaviours | `engine/js/01…17-*.js` | generic |
 | Tools: intake, build, audit, parity, new-site | `tools/` | generic |
@@ -96,7 +97,7 @@ assembles `index.html`, `styles.css` and `site.js` from the sources below.
 | 10-kaleidoscope · 11-dimensions · 12-flow | canvas band, Work backdrop, Flow view |
 | 13-name-frame · 14-living-background · 15-accent-thread | the ring of names, colour weather, header thread |
 | 16-motion | reveals, image error fallback |
-| 17-boot | start order: hero first, the rest when idle |
+| 17-boot | start order: a project page opens its project first; else hero first, the rest when idle |
 
 `engine/css/` follows the page: 01-base, 02-living-background, 03-header,
 04-hero, 05-chapters, 06-work, 07-sales, 08-project-view-type,

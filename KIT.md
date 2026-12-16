@@ -11,7 +11,7 @@ built this way; `tools/new-site.py` makes the next one.
 | **Engine** | `engine/js/`, `engine/css/`, `engine/*.template.html`, `engine/sections/` | the kit (shared by every site) |
 | **Tools** | `tools/` — `build.py`, `intake.py`, `audit.py`, `parity.py`, `new-site.py` | the kit |
 | **Site** | `site.config.json`, `content/`, `site/`, `projects/`, `fonts/`, icons, `og.jpg`, `CNAME` | the site |
-| **Generated** | `index.html`, `404.html`, `styles.css`, `site.js`, `content/manifest.json`, `thumbs/ tags/ show/ lead/ reel/` | `tools/build.py` only — never by hand |
+| **Generated** | `index.html`, `404.html`, `styles.css`, `site.js`, `work/<slug>/index.html`, `og/`, `sitemap.xml`, `content/manifest.json`, `thumbs/ tags/ show/ lead/ reel/` | `tools/build.py` only — never by hand |
 
 The generated files are committed, so the site still runs from GitHub Pages
 as plain files with nothing to install to view it.
@@ -41,6 +41,7 @@ projects drawn by the script (abstract shapes). Then:
 | key | what it sets |
 |---|---|
 | `name`, `email`, `url` | site name, contact address (every mailto), canonical address |
+| `pages` | `true` to build a page per project (see Project pages) |
 | `lang`, `locale`, `secondLocale` | page language and share locales |
 | `title`, `description`, `shareDescription`, `shareImageAlt` | `<title>`, search and share text |
 | `markLabel` | spoken label of the wordmark link |
@@ -75,6 +76,30 @@ Values are plain text; the build escapes them for HTML.
   empty state, enquiry subject, image alt suffix).
 - `picks.json`: curated image choices per project (UPDATE-PACK.md §3).
 - `manifest.json`: generated. Image sizes and picks as the engine reads them.
+
+## Project pages
+
+With `"pages": true` in `site.config.json`, the build also writes a real page
+per project at `work/<slug>/index.html`, plus its share image `og/<slug>.jpg`
+(1200×630: the project's strongest piece with its title plate pinned on it).
+
+- Each page has its own title (`TITLE — scope · Site name`), description (the
+  project's own text, cut at a word boundary), canonical address, share
+  preview and `CreativeWork` structured data.
+- The project's title, scope, both descriptions, six images and Prev / Next
+  links are in the HTML itself. That is what shows with scripts off, and what
+  search engines and link previews read.
+- With scripts on, the page opens that project's view at once. Closing it
+  lands on the home page's Work section at that project, without a reload.
+- On the home page, opening a project changes the address to its page, so the
+  address bar is always something you can copy and send. `#slug` links still
+  open their project.
+- Drafts get no page. `sitemap.xml` lists the home page and every project
+  page; a project's date is the day its images last changed.
+- `tools/audit.py` opens every project page and checks all of the above.
+
+Image paths in the engine are built from the script's own address (`ROOT`),
+so they stay right two folders down and on any host or sub-path.
 
 ## Overriding a component
 

@@ -2,6 +2,7 @@
   "name": "EXAMPLE STUDIO",
   "email": "hello@example.com",
   "url": "https://example.com/",
+  "pages": true,
   "lang": "en",
   "locale": "en_US",
   "secondLocale": "zh_TW",
@@ -11,26 +12,89 @@
   "shareImageAlt": "Generated placeholder artwork",
   "markLabel": "EXAMPLE STUDIO",
   "hero": {
-    "lines": ["Placeholder, made plain.", "Swap in your own line."],
+    "lines": [
+      "Placeholder, made plain.",
+      "Swap in your own line."
+    ],
     "second": "這是範例・換上你自己的句子",
     "reelLabel": "Selected work 精選作品"
   },
-  "colors": { "paper": "#EEF1EC", "paper2": "#E1E6DE", "ink": "#10201A", "ink2": "#172A22", "muted": "#51605A", "seal": "#1F6F54", "hot": "#D0672B" },
+  "colors": {
+    "paper": "#EEF1EC",
+    "paper2": "#E1E6DE",
+    "ink": "#10201A",
+    "ink2": "#172A22",
+    "muted": "#51605A",
+    "seal": "#1F6F54",
+    "hot": "#D0672B"
+  },
   "fonts": {
-    "display": [{ "file": "bricolage-700.woff2", "weight": "700", "preload": true }],
-    "text": [{ "file": "instrument-sans-var.woff2", "weight": "400 700", "preload": true }],
-    "mono": [{ "file": "dm-mono-400.woff2", "weight": "400" }, { "file": "dm-mono-500.woff2", "weight": "500 700", "preload": true }],
+    "display": [
+      {
+        "file": "bricolage-700.woff2",
+        "weight": "700",
+        "preload": true
+      }
+    ],
+    "text": [
+      {
+        "file": "instrument-sans-var.woff2",
+        "weight": "400 700",
+        "preload": true
+      }
+    ],
+    "mono": [
+      {
+        "file": "dm-mono-400.woff2",
+        "weight": "400"
+      },
+      {
+        "file": "dm-mono-500.woff2",
+        "weight": "500 700",
+        "preload": true
+      }
+    ],
     "sansFallback": "\"Helvetica Neue\", Helvetica, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", Arial, sans-serif",
     "monoFallback": "ui-monospace, \"SF Mono\", SFMono-Regular, Menlo, Consolas, \"PingFang TC\", \"Noto Sans TC\", monospace",
     "second": "\"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", \"Helvetica Neue\", Helvetica, sans-serif"
   },
   "sections": [
-    { "id": "work", "nav": { "en": "Work", "zh": "作品" } },
-    { "id": "contact", "nav": { "en": "Contact", "zh": "聯絡" } },
-    { "id": "kaleido" },
-    { "id": "about", "nav": { "en": "About", "zh": "關於" } },
-    { "id": "close-call" }
+    {
+      "id": "work",
+      "nav": {
+        "en": "Work",
+        "zh": "作品"
+      }
+    },
+    {
+      "id": "contact",
+      "nav": {
+        "en": "Contact",
+        "zh": "聯絡"
+      }
+    },
+    {
+      "id": "kaleido"
+    },
+    {
+      "id": "about",
+      "nav": {
+        "en": "About",
+        "zh": "關於"
+      }
+    },
+    {
+      "id": "close-call"
+    }
   ],
-  "rights": { "en": "Placeholder images, generated for this example.", "zh": "範例用的生成圖像。" },
-  "notFound": { "en": "This page isn't here. The work is.", "zh": "這一頁不在，作品都在。", "linkEn": "See the work", "linkZh": "看作品" }
+  "rights": {
+    "en": "Placeholder images, generated for this example.",
+    "zh": "範例用的生成圖像。"
+  },
+  "notFound": {
+    "en": "This page isn't here. The work is.",
+    "zh": "這一頁不在，作品都在。",
+    "linkEn": "See the work",
+    "linkZh": "看作品"
+  }
 }
