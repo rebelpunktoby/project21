@@ -347,8 +347,18 @@ function fillDialog(p) {
   watchImages(dBody);
 }
 
+/* the address follows the open project (#slug), so a project can be copied and sent;
+   replaceState keeps Back meaning "leave the site", not "step through every project looked at" */
+const PAGE_TITLE = document.title;
+function markAddress(p) {
+  const onProject = PROJECTS.some(x => "#" + x.slug === location.hash);
+  if (p ? location.hash === "#" + p.slug : !onProject) { document.title = p ? `${p.title} — ${SITE.name}` : PAGE_TITLE; return; }
+  try { history.replaceState(null, "", p ? "#" + p.slug : location.pathname + location.search); } catch (_) {}
+  document.title = p ? `${p.title} — ${SITE.name}` : PAGE_TITLE;
+}
 function showProject(p) {
   active = p;
+  markAddress(p);
   fillDialog(p);
   caseDimSet(p);
   dBody.classList.toggle("wipe-x", PROJECTS.indexOf(p) % 2 === 1);
@@ -677,6 +687,7 @@ const closeProject = () => { if (dialog.open) dialog.close(); };
 
 /* single cleanup path — also catches Escape */
 dialog.addEventListener("close", () => {
+  markAddress(null);
   document.body.classList.remove("dialog-open");
   $$(".case-dim").forEach(cd => cd.classList.remove("is-on"));
   caseDim.img = null; caseDim.slug = null;
@@ -983,8 +994,18 @@ function initHero() {
   });
   /* the tiles that open on screen load at once and are decoded before the rows start to run,
      so the reel never slides in half-empty; each row fades up in turn (at most 1.6 s of waiting) */
-  const first = $$(".reel-row", reel).flatMap(row => $$(".reel-tile:not([aria-hidden]) img", row).slice(0, 5));
-  first.forEach(i => { i.loading = "eager"; i.fetchPriority = "high"; });
+  /* only the tiles that actually open on screen: rows that are shown, and only as many tiles as cross
+     the screen's width; the top row asks first, the rest of the reel loads lazily behind them */
+  const first = [];
+  $$(".reel-row", reel).filter(row => row.offsetHeight > 0).forEach((row, k) => {
+    const h = row.offsetHeight || 140; let wsum = 0;
+    for (const t of $$(".reel-tile:not([aria-hidden])", row)) {
+      if (wsum > innerWidth * 1.05) break;
+      const i = t.querySelector("img"); if (!i) continue;
+      wsum += (+i.getAttribute("width") || 300) * h / (+i.getAttribute("height") || 440);
+      i.loading = "eager"; i.fetchPriority = k === 0 ? "high" : "auto"; first.push(i);
+    }
+  });
   if (!prefersReduced()) {
     reel.classList.add("is-waiting");
     const go = () => reel.classList.remove("is-waiting");
@@ -1731,3 +1752,12 @@ const later = () => { initChapters(); initDimensions(); initViews(); initKaleido
 if (location.hash && location.hash !== "#top") later();
 else if ("requestIdleCallback" in window) requestIdleCallback(later, { timeout: 800 });
 else setTimeout(later, 250);
+/* a link to #<slug> opens that project, on arrival and when the hash changes later */
+const fromHash = () => {
+  const slug = decodeURIComponent(location.hash.slice(1));
+  if (!PROJECTS.some(p => p.slug === slug)) return;
+  if (active && active.slug === slug) return;
+  openProject(slug, $(`#project-index [data-slug="${slug}"]`));
+};
+fromHash();
+addEventListener("hashchange", fromHash);

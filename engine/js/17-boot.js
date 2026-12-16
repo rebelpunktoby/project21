@@ -19,3 +19,12 @@ const later = () => { initChapters(); initDimensions(); initViews(); initKaleido
 if (location.hash && location.hash !== "#top") later();
 else if ("requestIdleCallback" in window) requestIdleCallback(later, { timeout: 800 });
 else setTimeout(later, 250);
+/* a link to #<slug> opens that project, on arrival and when the hash changes later */
+const fromHash = () => {
+  const slug = decodeURIComponent(location.hash.slice(1));
+  if (!PROJECTS.some(p => p.slug === slug)) return;
+  if (active && active.slug === slug) return;
+  openProject(slug, $(`#project-index [data-slug="${slug}"]`));
+};
+fromHash();
+addEventListener("hashchange", fromHash);

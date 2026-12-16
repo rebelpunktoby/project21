@@ -40,8 +40,18 @@ function fillDialog(p) {
   watchImages(dBody);
 }
 
+/* the address follows the open project (#slug), so a project can be copied and sent;
+   replaceState keeps Back meaning "leave the site", not "step through every project looked at" */
+const PAGE_TITLE = document.title;
+function markAddress(p) {
+  const onProject = PROJECTS.some(x => "#" + x.slug === location.hash);
+  if (p ? location.hash === "#" + p.slug : !onProject) { document.title = p ? `${p.title} — ${SITE.name}` : PAGE_TITLE; return; }
+  try { history.replaceState(null, "", p ? "#" + p.slug : location.pathname + location.search); } catch (_) {}
+  document.title = p ? `${p.title} — ${SITE.name}` : PAGE_TITLE;
+}
 function showProject(p) {
   active = p;
+  markAddress(p);
   fillDialog(p);
   caseDimSet(p);
   dBody.classList.toggle("wipe-x", PROJECTS.indexOf(p) % 2 === 1);
@@ -370,6 +380,7 @@ const closeProject = () => { if (dialog.open) dialog.close(); };
 
 /* single cleanup path — also catches Escape */
 dialog.addEventListener("close", () => {
+  markAddress(null);
   document.body.classList.remove("dialog-open");
   $$(".case-dim").forEach(cd => cd.classList.remove("is-on"));
   caseDim.img = null; caseDim.slug = null;

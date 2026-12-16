@@ -30,8 +30,18 @@ function initHero() {
   });
   /* the tiles that open on screen load at once and are decoded before the rows start to run,
      so the reel never slides in half-empty; each row fades up in turn (at most 1.6 s of waiting) */
-  const first = $$(".reel-row", reel).flatMap(row => $$(".reel-tile:not([aria-hidden]) img", row).slice(0, 5));
-  first.forEach(i => { i.loading = "eager"; i.fetchPriority = "high"; });
+  /* only the tiles that actually open on screen: rows that are shown, and only as many tiles as cross
+     the screen's width; the top row asks first, the rest of the reel loads lazily behind them */
+  const first = [];
+  $$(".reel-row", reel).filter(row => row.offsetHeight > 0).forEach((row, k) => {
+    const h = row.offsetHeight || 140; let wsum = 0;
+    for (const t of $$(".reel-tile:not([aria-hidden])", row)) {
+      if (wsum > innerWidth * 1.05) break;
+      const i = t.querySelector("img"); if (!i) continue;
+      wsum += (+i.getAttribute("width") || 300) * h / (+i.getAttribute("height") || 440);
+      i.loading = "eager"; i.fetchPriority = k === 0 ? "high" : "auto"; first.push(i);
+    }
+  });
   if (!prefersReduced()) {
     reel.classList.add("is-waiting");
     const go = () => reel.classList.remove("is-waiting");
