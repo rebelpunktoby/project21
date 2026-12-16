@@ -1,0 +1,95 @@
+/* =================================================================
+   FLOW 流 — the second way to browse the work (Grid 格 is the first).
+   Full Flow on pointer screens with motion: one plate in front, the
+   neighbours peeking at depth over the kaleidoscope. Lite Flow on
+   phones, touch and reduced motion: the same row as a snap strip.
+   ================================================================= */
+.work-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .4rem 2rem; }
+.views { display: flex; gap: .2rem 1.1rem; padding-bottom: .35rem; }
+.views[hidden] { display: none; }
+body[data-view="flow"] #project-index { display: none; }
+.fx[hidden] { display: none; }
+
+.fx-flow {
+  position: relative; margin-inline: calc(var(--pad) * -1);
+  background: var(--ink-2); color: var(--paper);
+  --accent: var(--seal);
+}
+.fx-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  animation: fx-hue 26s linear infinite, fx-breathe 9s ease-in-out infinite alternate;
+  transform-origin: 50% 50%;
+}
+@keyframes fx-hue { from { filter: hue-rotate(0deg) saturate(1.5) contrast(1.08); } to { filter: hue-rotate(360deg) saturate(1.5) contrast(1.08); } }
+@keyframes fx-breathe { from { transform: scale(1); } to { transform: scale(1.08); } }
+.fx-item .plate-frame { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent), 0 18px 60px -10px color-mix(in srgb, var(--accent) 55%, #000); }
+.fx-item .plate-foot { display: none; }        /* the caption under the row carries the words */
+.fx-item::before { display: none; }
+.fx-item .plate-frame { aspect-ratio: 4 / 3; }
+
+/* the stage */
+.fx-stage {
+  position: relative; height: max(32rem, 84vh); overflow: hidden;
+  perspective: 1600px; cursor: grab; touch-action: pan-y; user-select: none;
+}
+.fx-stage.is-dragging { cursor: grabbing; }
+.fx-stage .fx-item {
+  position: absolute; left: 50%; top: 46%; width: var(--cw, 40rem);
+  will-change: transform, opacity; backface-visibility: hidden;
+  transition: none;
+}
+.fx-stage .fx-item .plate-frame { background: color-mix(in srgb, var(--accent) 10%, var(--ink-2)); }
+.fx-stage .fx-item { cursor: pointer; }
+.fx-stage .fx-item.is-front .plate-frame { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 80%, transparent), 0 30px 90px -14px color-mix(in srgb, var(--accent) 70%, #000); }
+.fx-hint {
+  position: absolute; left: var(--pad); top: 1rem; z-index: 60;
+  font: 500 .66rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+  color: rgba(var(--paper-rgb),.6); pointer-events: none;
+}
+.fx-hint [lang="zh-Hant"] { text-transform: none; margin-left: .4em; }
+
+/* caption: ‹  NAME · category · 3 / 14  › */
+.fx-cap {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 60;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+  padding: .4rem var(--pad) .9rem;
+  font: 500 .68rem/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+  color: rgba(var(--paper-rgb),.85);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--ink-2) 80%, transparent));
+  pointer-events: none;
+}
+.fx-cap-text {
+  justify-self: center; display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1rem; text-align: center;
+  padding: .45rem .9rem; border-radius: 2px;
+  background: color-mix(in srgb, var(--ink-2) 72%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.fx-cap-name { color: var(--paper); }
+.fx-cap-name::after { content: "·"; margin-left: 1rem; opacity: .5; }
+.fx-cap-cat .zh { text-transform: none; letter-spacing: 0; margin-left: .4em; opacity: .75; }
+.fx-cap-n { opacity: .6; }
+.fx-arrow {
+  pointer-events: auto; min-width: 44px; min-height: 44px;
+  display: grid; place-items: center;
+  color: var(--paper); font: 400 1.6rem/1 var(--mono); opacity: .75; transition: opacity var(--t), transform var(--t);
+}
+.fx-arrow:hover { opacity: 1; transform: scale(1.1); }
+.fx-arrow i { font-style: normal; transform: translateY(-.08em); }
+
+.fx-flow:not(.fx-flow--lite) .fx-cap {
+  top: calc(46% + var(--cw, 40rem) * .375 + .7rem); bottom: auto;     /* right under the plate in front */
+  background: none;
+}
+/* lite Flow: snap strip */
+.fx-flow--lite { padding-bottom: 3.4rem; }
+.fx-snap {
+  display: flex; gap: 3vw; align-items: center;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+  padding: 1.6rem calc(50% - min(40vw, 20rem)) 1.2rem;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.fx-snap::-webkit-scrollbar { display: none; }
+.fx-snap .fx-item { flex: 0 0 min(80vw, 40rem); scroll-snap-align: center; scroll-snap-stop: always; }
+.fx-flow--lite .fx-cap { bottom: 0; padding-top: 0; }
+.fx-flow--lite .fx-item .plate-frame { background: color-mix(in srgb, var(--accent) 10%, var(--ink-2)); }
+

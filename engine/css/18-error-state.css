@@ -1,0 +1,16 @@
+/* =================================================================
+   ERROR STATE
+   ================================================================= */
+.image-error {
+  position: relative;
+  background: repeating-linear-gradient(135deg, #DEDBD2, #DEDBD2 8px, var(--paper-2) 8px, var(--paper-2) 16px);
+  min-height: 8rem;
+}
+.image-error img { visibility: hidden; }
+.image-error::after {
+  content: "Image unavailable 圖片無法載入";
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font: 500 .66rem/1 var(--mono); letter-spacing: .09em;
+  text-transform: uppercase; color: var(--muted);
+}
+

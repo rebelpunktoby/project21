@@ -1,0 +1,209 @@
+/* =================================================================
+   CASE STUDY
+   ================================================================= */
+.case {
+  width: 100%; max-width: none; height: 100%; max-height: none;
+  margin: 0; padding: 0; border: 0;
+  background: var(--paper); color: var(--ink);
+}
+.case::backdrop { background: rgba(var(--ink-rgb),.55); }
+.case-shell { position: relative; z-index: 1; min-height: 100%; padding-bottom: 0; }
+/* the project's own dimension, behind its pages — sticky so it fills the
+   view while the case scrolls; quarter-resolution, very quiet */
+.case-dim {
+  position: sticky; top: 0; display: block;
+  width: 100%; height: 100vh; height: 100dvh; margin-bottom: -100vh; margin-bottom: -100dvh;
+  opacity: 0; transition: opacity .9s ease .25s; pointer-events: none;
+}
+.case-dim { will-change: opacity, transform; transition: opacity .9s ease .25s, transform .6s ease; }
+/* a visible stage: present behind a centred panel, fuller in the gaps */
+.case-dim.is-on { opacity: calc(.24 + var(--dim-open, 0) * .2); transition: opacity .45s ease, transform .6s ease; }
+/* the background keeps the work's own colour grade (--dim-sat per project, set by site.js): no hue drift,
+   only a slow breath in saturation on desktop (dropped on slow devices and with reduced motion) */
+.case-dim.is-on { filter: saturate(var(--dim-sat, 1)); }
+@media (hover: hover) and (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .case:not(.dim-lite) .case-dim.is-on { animation: dim-breathe 36s ease-in-out infinite alternate; }
+  @keyframes dim-breathe { from { filter: saturate(calc(var(--dim-sat, 1) * .9)); } to { filter: saturate(calc(var(--dim-sat, 1) * 1.06)); } }
+}
+/* the work never sits on raw pattern: each piece gets a paper halo, labels a paper chip */
+.case-track .hang .seq { box-shadow: 0 0 0 .45rem color-mix(in srgb, var(--paper) 88%, transparent), 0 0 2.6rem 1.1rem color-mix(in srgb, var(--paper) 72%, transparent); }
+.case-track .seq--mosaic { background: color-mix(in srgb, var(--paper) 88%, transparent); }
+.case-track .hang-n { padding: .28rem .45rem; margin-left: -.45rem; border-radius: 2px; background: color-mix(in srgb, var(--paper) 90%, transparent); color: color-mix(in srgb, var(--ink) 72%, var(--muted)); }
+.case-track > .case-foot { background: color-mix(in srgb, var(--paper) 90%, transparent) !important; }
+.case-track .next-label { color: color-mix(in srgb, var(--ink) 60%, var(--muted)); }
+/* the near layer: an inner ring, turning the other way, a touch stronger.
+   A centred square, faded to nothing at its rim inside the canvas — small
+   to composite, no CSS mask. */
+.case-dim--near {
+  position: absolute; left: 50%; top: 50%; margin: 0;
+  width: min(108vh, 100vw); height: min(108vh, 100vw);
+  transform: translate(-50%, -50%) scale(calc(1 + var(--dim-open, 0) * .07));
+}
+.case-dim--near.is-on { opacity: calc(.3 + var(--dim-open, 0) * .18); }
+/* paper veil under the case's text so it reads cleanly over the dimension */
+.case-intro, .case-cat { position: relative; }
+.case-head { background: linear-gradient(color-mix(in srgb, var(--paper) 91%, transparent), color-mix(in srgb, var(--paper) 91%, transparent)); }
+/* the veil is thinner now, so the small grey labels on it go a step darker */
+.case-track .case-cat, .case-track .case-scope, .case-sheet-title { color: color-mix(in srgb, var(--ink) 45%, var(--muted)); }
+
+.case-bar {
+  position: sticky; top: 0; z-index: 10;
+  display: grid; grid-template-columns: auto 1fr auto auto auto; align-items: center; gap: 1rem clamp(.8rem, 2.2vw, 2rem);
+  padding: .85rem var(--pad);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.case-bar-mark { width: 1.6rem; height: 2px; background: var(--accent); }
+.case-bar-title {
+  font: 500 .72rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.case-close {
+  display: inline-flex; align-items: center; gap: .5rem;
+  font: 500 .72rem/1 var(--mono); letter-spacing: .09em; text-transform: uppercase;
+}
+.case-close i { font-style: normal; font-size: 1.05rem; line-height: 1; }
+.case-close:hover { color: var(--seal); }
+/* ‹ Prev / Next › — swap the project in place, same spot in the bar wherever you are */
+.case-steps { display: inline-flex; align-items: center; gap: .2rem; }
+.case-step {
+  display: inline-flex; align-items: center; gap: .4rem;
+  min-height: 44px; padding: 0 .5rem;
+  font: 500 .72rem/1 var(--mono); letter-spacing: .09em; text-transform: uppercase;
+  color: var(--ink); transition: color var(--t), opacity var(--t);
+}
+.case-step [lang="zh-Hant"] { text-transform: none; }
+.case-step i { font-style: normal; font-size: 1.35rem; line-height: 1; color: var(--accent); transform: translateY(-.06em); }
+.case-step:hover { color: var(--seal); }
+.case-step[disabled] { opacity: .3; pointer-events: none; }
+.case-steps[hidden] { display: none; }
+.case-bar { padding-block: .35rem; min-height: 3.2rem; }
+/* Read 閱讀 — fixed in the bar, beside Close */
+.case-info {
+  display: inline-flex; align-items: center; gap: .5rem;
+  font: 500 .72rem/1 var(--mono); letter-spacing: .09em; text-transform: uppercase;
+}
+.case-info [lang="zh-Hant"] { text-transform: none; }
+.case-info i { font-style: normal; font-size: 1.05rem; line-height: 1; color: var(--accent); transition: transform var(--t); }
+.case-info:hover { color: var(--seal); }
+.case-info .ci-shut, .sheet-open .case-info .ci-open { display: none; }
+.sheet-open .case-info .ci-shut { display: inline; }
+.sheet-open .case-info i { transform: rotate(45deg); }
+
+.case-shell { position: relative; }
+.case-sheet {
+  position: absolute; z-index: 20; right: 0; top: var(--bar-h, 3rem); bottom: 0;
+  width: min(32rem, 92vw); overflow-y: auto; overscroll-behavior: contain;
+  display: grid; align-content: start; gap: 1.4rem;
+  padding: clamp(1.8rem, 4vw, 3rem) var(--pad);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--paper) 70%, transparent), color-mix(in srgb, var(--paper) 96%, transparent) min(1.4rem, var(--pad)));   /* the pattern shows at the edge, never under the words */
+  border-left: 2px solid var(--accent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  animation: sheet-in .35s cubic-bezier(.2,.7,.2,1);
+}
+.case-sheet[hidden] { display: none; }
+.case-sheet-title { font: 500 .72rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.case-sheet-text { display: grid; gap: 1.4rem; }
+@keyframes sheet-in { from { transform: translateX(100%); opacity: .4; } }
+
+.case-head {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  padding: clamp(2.5rem, 6vw, 5rem) var(--pad) clamp(2rem, 4vw, 3rem);
+}
+.case-cat {
+  font: 400 .66rem/1.6 var(--mono); letter-spacing: .09em;
+  text-transform: uppercase; color: var(--muted);
+}
+.case-cat [lang="zh-Hant"] { text-transform: none; letter-spacing: 0; }
+.case-intro { display: grid; gap: 1.1rem; max-width: 64rem; }
+.case-head h2 {
+  max-width: 18ch;
+  font-size: clamp(1.9rem, 4vw, 3.6rem);
+  font-weight: 500; line-height: 1; letter-spacing: -.04em;
+}
+.case-scope {
+  font: 400 .72rem/1.6 var(--mono); letter-spacing: .04em; color: var(--muted);
+}
+.case-intro .read-full { padding-top: .4rem; }
+
+/* ---------- sequence --------------------------------------------- */
+.case-body {
+  display: grid; gap: clamp(2.2rem, 5vw, 5.5rem);
+  padding: 0 var(--pad);
+}
+.seq img { background: var(--paper-2); }
+/* scroll-driven wipe on entry — one direction per project; opening plate holds still */
+@supports (animation-timeline: view()) {
+  .case-body .seq:not(.seq--opening) img {
+    animation: var(--wipe, seq-wipe-y) 1ms linear forwards;
+    animation-timeline: view(block);
+    animation-range: entry 0% entry 45%;
+  }
+  .case-body.wipe-x { --wipe: seq-wipe-x; }
+  @keyframes seq-wipe-y { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  @keyframes seq-wipe-x { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+}
+
+.seq--opening { margin-bottom: clamp(1rem, 3vw, 3rem); }
+.seq--opening img { border: 1px solid var(--line-2); }
+
+.seq--full { margin-inline: calc(var(--pad) * -1); }          /* full bleed */
+.seq--wide { width: min(100%, 78rem); margin-inline: auto; }
+.seq--square, .seq--tall { width: min(100%, 40rem); margin-inline: auto; }
+
+.seq--pair {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: var(--gap); align-items: start;
+}
+.pair-cell img { background: var(--paper-2); }
+
+.seq--pause {
+  display: grid; place-items: center;
+  padding: clamp(1rem, 5vw, 4rem) 0;
+}
+.pause-rule { display: block; width: 3.5rem; height: 2px; background: var(--accent); }
+
+/* ---------- close / next ----------------------------------------- */
+.case-foot {
+  display: grid; grid-template-columns: 1fr 1fr;
+  background: var(--paper); color: var(--ink);
+  margin-top: clamp(3rem, 8vw, 7rem);
+  border-top: 1px solid var(--line);
+}
+.case-next, .case-return {
+  display: flex; align-items: center; gap: .8rem;
+  min-height: clamp(6rem, 12vw, 9rem);
+  padding: 1.5rem var(--pad);
+  text-align: left;
+  transition: background-color var(--t), color var(--t);
+}
+.case-next { flex-wrap: wrap; position: relative; }
+.case-next::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--accent);
+}
+.next-label {
+  width: 100%;
+  font: 500 .66rem/1 var(--mono); letter-spacing: .11em; text-transform: uppercase;
+  color: var(--muted);
+}
+.next-name { font-size: clamp(1.1rem, 2.2vw, 1.8rem); font-weight: 600; letter-spacing: -.028em; }
+.case-next i { font-style: normal; transition: transform var(--t); }
+.case-next:hover i { transform: translateX(.3rem); }
+.case-next:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+
+.case-return {
+  justify-content: flex-end;
+  border-left: 1px solid var(--line);
+  background: var(--ink); color: var(--paper);
+  font: 500 .78rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+}
+.case-return i { font-style: normal; transition: transform var(--t); }
+.case-return:hover i { transform: translateY(-.25rem); }
+.case-next[hidden] { display: none; }
+.case-next[hidden] + .case-return { grid-column: 1 / -1; border-left: 0; }
+

@@ -1,0 +1,30 @@
+/* =================================================================
+   SERVICES
+   ================================================================= */
+.chapter--services { background: var(--paper-2); }
+/* four groups that run in order, from the first question to the shelf: editorial rows on one thin
+   red thread, a large heading on the left and the work it covers flowing as one line on the right */
+.services { position: relative; margin: 0; padding: 0 0 0 1.6rem; list-style: none; display: grid; }
+.services::before { content: ""; position: absolute; left: .3rem; top: 1.9rem; bottom: 1.9rem; width: 1px; background: color-mix(in srgb, var(--seal) 55%, transparent); }
+.services > li {
+  position: relative; display: grid; grid-template-columns: minmax(11rem, 30%) 1fr; gap: .8rem clamp(1.5rem, 4vw, 4rem);
+  align-items: baseline; padding: clamp(1.2rem, 2.4vw, 1.8rem) 0; border-top: 1px solid var(--line);
+}
+.services > li:last-child { border-bottom: 1px solid var(--line); }
+.services > li::before {
+  content: ""; position: absolute; left: calc(-1.6rem + .3rem - 3.5px); top: calc(clamp(1.2rem, 2.4vw, 1.8rem) + .55em);
+  width: 8px; height: 8px; border-radius: 50%; background: var(--paper); border: 1px solid var(--seal);
+  transition: background-color var(--t), transform var(--t);
+}
+.services > li:hover::before { background: var(--seal); transform: scale(1.25); }
+.services h3 {
+  display: grid; gap: .35rem;
+  font-size: clamp(1.3rem, 2.1vw, 1.9rem); font-weight: 500; letter-spacing: -.03em; line-height: 1.1;
+  transition: transform .4s cubic-bezier(.2,.7,.2,1);
+}
+.services > li:hover h3 { transform: translateX(.3rem); }
+.services ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .45rem 0; }
+.services li li { font: 400 .92rem/1.5 var(--sans); color: var(--ink); }
+.services li li + li::before { content: "／"; margin: 0 .7rem 0 .55rem; color: var(--seal); opacity: .7; }
+.services li li [lang="zh-Hant"] { color: var(--muted); }
+

@@ -1,0 +1,75 @@
+/* =================================================================
+   STUDIO
+   ================================================================= */
+.chapter--studio { background: var(--ink-2); color: var(--paper); }
+.chapter--studio .chapter-head { border-top-color: rgba(var(--paper-rgb),.22); }
+.chapter--studio h2 [lang="zh-Hant"] { color: rgba(var(--paper-rgb),.72); }
+.studio-body { display: grid; gap: 1.6rem; max-width: 64rem; }
+.studio-lead {
+  display: grid; gap: 1rem;
+  max-width: 34em;
+  font-size: clamp(1.1rem, 1.7vw, 1.5rem);
+  line-height: 1.32; letter-spacing: -.015em;
+}
+.studio-lead .zh {
+  max-width: 34em;
+  font-size: .68em; line-height: 1.75; color: rgba(var(--paper-rgb),.76);
+}
+
+/* ---------- Read 閱讀 — compact text, expands to two columns ----- */
+.read-full {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+/* the longer text opens as a sheet over the page, so the Studio band never changes size */
+.read-drawer {
+  position: fixed; z-index: 45; right: 0; bottom: 0;
+  width: min(34rem, 100vw); max-height: min(74dvh, 38rem); overflow-y: auto; overscroll-behavior: contain;
+  display: grid; align-content: start; gap: 1.2rem;
+  padding: clamp(1.4rem, 3vw, 2.2rem) var(--pad) clamp(1.8rem, 4vw, 2.6rem);
+  background: color-mix(in srgb, var(--ink-2) 94%, transparent); color: var(--paper);
+  border-top: 2px solid var(--seal);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 -1.2rem 3rem rgba(0,0,0,.18);
+  transform: translateY(104%); visibility: hidden;
+  transition: transform .45s cubic-bezier(.2,.7,.2,1), visibility 0s linear .45s;
+}
+.read-drawer.is-open { transform: none; visibility: visible; transition: transform .45s cubic-bezier(.2,.7,.2,1), visibility 0s; }
+.read-drawer .read-full { grid-template-columns: 1fr; gap: 1.4rem; }
+.read-drawer .read-col { color: rgba(var(--paper-rgb),.82); font-size: .86rem; line-height: 1.72; }
+.read-drawer .read-col[lang="zh-Hant"] { font-size: .84rem; line-height: 1.9; }
+.read-drawer .signoff { border-top-color: rgba(var(--paper-rgb),.22); }
+.read-sheet-close {
+  justify-self: end; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px;
+  font: 500 .7rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--paper); opacity: .75;
+}
+.read-sheet-close:hover { opacity: 1; }
+.read-sheet-close i { font-style: normal; font-size: 1rem; }
+.read-sheet-close [lang="zh-Hant"] { text-transform: none; }
+.read-sheet-on .page-up { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .read-drawer, .read-drawer.is-open { transition: none; } }
+.read-col { display: grid; gap: 1rem; font-size: .95rem; line-height: 1.68; }
+.read-col[lang="zh-Hant"] { font-size: .9rem; line-height: 1.9; }
+.chapter--studio .read-col { color: rgba(var(--paper-rgb),.78); }
+.signoff {
+  padding-top: .9rem; margin-top: .2rem;
+  border-top: 1px solid var(--line);
+  font-size: .86em; opacity: .7;
+}
+.chapter--studio .signoff { border-top-color: rgba(var(--paper-rgb),.22); }
+.read-toggle {
+  justify-self: start;
+  display: inline-flex; align-items: center; gap: .6rem;
+  padding: .3rem 0;
+  border-bottom: 1px solid currentColor;
+  font: 500 .7rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  opacity: .86; transition: opacity var(--t);
+}
+.read-toggle:hover { opacity: 1; }
+.read-toggle i { font-style: normal; transition: transform var(--t); }
+.read.is-open .read-toggle i { transform: rotate(45deg); }
+.read-toggle .read-less, .read.is-open .read-toggle .read-more { display: none; }
+.read.is-open .read-toggle .read-less { display: inline; }
+.read-toggle [lang="zh-Hant"] { text-transform: none; }
+

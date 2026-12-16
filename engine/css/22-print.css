@@ -1,0 +1,13 @@
+/* =================================================================
+   PRINT
+   ================================================================= */
+@media print {
+  .site-header, .chips, .plate-cue, .case-foot, .case-bar, .read-toggle, .weather { display: none; }
+  .case-sheet[hidden] { display: grid; }
+  .plate-frame, .plate-foot { opacity: 1 !important; transform: none !important; }
+  .read-drawer { position: static; transform: none; visibility: visible; max-height: none; box-shadow: none; background: none; color: inherit; }
+  .read-sheet-close { display: none; }
+  .reveal, .rise { opacity: 1; transform: none; animation: none; }
+  body { background: #fff; }
+  .chapter--studio, body > footer { background: #fff; color: #000; }
+}

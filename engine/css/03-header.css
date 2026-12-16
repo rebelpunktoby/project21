@@ -1,0 +1,64 @@
+/* =================================================================
+   HEADER
+   ================================================================= */
+.site-header {
+  position: sticky; top: 0; z-index: 60;
+  /* near-solid paper instead of a live blur: a blur has to be redrawn every frame while the work slides under it */
+  background: color-mix(in srgb, var(--paper) 95%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+.site-header { transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.site-header.is-tucked { transform: translateY(-100%); }
+.header-inner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+  min-height: var(--bar);
+  padding: 0 var(--pad);
+}
+.wordmark {
+  font-size: 1rem; font-weight: 600; letter-spacing: -.045em; white-space: nowrap;
+}
+.wordmark span {
+  display: inline-block; padding: .08rem .22rem; margin-left: .1rem;
+  background: var(--seal); color: var(--paper);
+}
+/* the studio's own mark heads the page, as vector so it stays sharp */
+.wordmark--mark { display: inline-flex; align-items: center; line-height: 0; color: var(--ink); }
+.wordmark--mark svg { height: clamp(1.35rem, 1.9vw, 1.75rem); width: auto; transition: opacity var(--t); }
+.wordmark--mark:hover svg { opacity: .7; }
+.wordmark--mark { padding-block: .6rem; }
+.chapters { display: flex; justify-content: flex-end; gap: clamp(1rem, 2.2vw, 2.4rem); }
+.chapters a {
+  position: relative; padding: .3rem 0;
+  font: 500 .78rem/1 var(--mono);
+  letter-spacing: .06em;
+  color: var(--muted);
+  transition: color var(--t);
+}
+.chapters a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -.05rem;
+  height: 1px; background: var(--seal);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform var(--t);
+}
+.chapters a:hover { color: var(--ink); }
+/* the current section's word opens up; site.js reserves each link's open width, so nothing beside it moves */
+.chapters a { transition: color var(--t), letter-spacing .45s cubic-bezier(.2,.7,.2,1); }
+.chapters a [lang="zh-Hant"] { transition: letter-spacing .45s cubic-bezier(.2,.7,.2,1); }
+.chapters a.is-current, .chapters.is-measuring a { letter-spacing: .2em; }
+.chapters a.is-current [lang="zh-Hant"], .chapters.is-measuring a [lang="zh-Hant"] { letter-spacing: .3em; }
+.chapters a.is-current { color: var(--ink); }
+.chapters.is-measuring a, .chapters.is-measuring a [lang="zh-Hant"] { transition: none; }
+.chapters a.is-current::after,
+.chapters a:hover::after { transform: scaleX(1); }
+
+.chapter-progress {
+  display: block; height: 2px;
+  background: var(--thread, var(--seal));
+  transform: scaleX(0); transform-origin: left;
+  will-change: transform;
+  transition: background-color 1.4s ease;
+}
+

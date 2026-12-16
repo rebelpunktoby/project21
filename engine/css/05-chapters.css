@@ -1,0 +1,47 @@
+/* =================================================================
+   CHAPTERS — shared
+   ================================================================= */
+.chapter { padding: clamp(3.5rem, 7vw, 6.5rem) var(--pad); }
+.chapter-head {
+  display: flex; flex-wrap: wrap; gap: 1rem 2rem;
+  align-items: flex-end; justify-content: space-between;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  margin-bottom: clamp(1.8rem, 4vw, 3.2rem);
+}
+.chapter-head h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2.3rem);
+  font-weight: 500; line-height: 1.06; letter-spacing: -.03em;
+}
+
+/* hero touch: rest on a piece in the reel and its artwork pours into the outlined line */
+h1 .h-out { position: relative; }
+h1 .h-out::after {
+  content: attr(data-t); position: absolute; inset: 0; pointer-events: none;
+  color: transparent; -webkit-text-stroke: 0;
+  background: var(--hfill, none) 50% 45% / cover;
+  -webkit-background-clip: text; background-clip: text;
+  opacity: 0; transition: opacity .6s ease;
+}
+.hero.is-filled h1 .h-out::after { opacity: 1; }
+
+/* Work opens big: the word in the display face, a colour echo behind it that follows the piece in focus,
+   作品 standing upright beside it */
+@media (min-width: 621px) { .chapter--work .chapter-head { align-items: flex-end; } }
+.chapter--work .chapter-head h2.work-title {
+  display: flex; align-items: flex-start; gap: .12em;
+  font: 700 clamp(3.6rem, 12.5vw, 11.5rem)/.8 var(--display); letter-spacing: -.06em;
+  margin-bottom: -.06em;
+}
+.wt-en { position: relative; z-index: 0; }
+.wt-en::before {
+  content: attr(data-t); position: absolute; inset: 0; z-index: -1;
+  color: transparent; -webkit-text-stroke: max(1px, .012em) var(--thread, var(--seal));
+  transform: translate(.045em, .05em);
+}
+.chapter--work .chapter-head h2.work-title [lang="zh-Hant"] {
+  writing-mode: vertical-rl; margin: .14em 0 0; font: 500 max(.9rem, .13em)/1 var(--sans);
+  letter-spacing: .4em; color: var(--muted);
+}
+@media (max-width: 620px) { .chapter--work .chapter-head h2.work-title { font-size: clamp(3.4rem, 22vw, 5.6rem); } }
+

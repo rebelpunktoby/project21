@@ -1,0 +1,75 @@
+* { box-sizing: border-box; }
+/* reading comfort: balanced headings, no lone last words in running text,
+   Chinese kept from breaking before closing punctuation or small kana-like marks */
+h1, h2, h3, h4, figcaption, .lede { text-wrap: balance; }
+p, li, dd, dt, blockquote, .en { text-wrap: pretty; }
+:lang(zh), [lang^="zh"] { line-break: strict; text-wrap: pretty; }
+.nowrap { white-space: nowrap; }
+html { overflow-x: clip;  scroll-behavior: smooth; scroll-padding-top: calc(var(--bar) + 1rem); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  /* the colour weather's tint lives on the .wx light layers (see site.js), not here: no full-page repaint */
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+body.dialog-open { overflow: hidden; }
+::selection { background: var(--seal); color: var(--paper); }
+h1, h2, h3, p, ol, ul, figure { margin: 0; }
+ol { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+img { display: block; width: 100%; height: auto; }
+
+:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 3px;
+}
+.chapter--studio :focus-visible,
+body > footer :focus-visible { outline-color: var(--paper); }
+
+
+.skip-link {
+  position: fixed; left: 1rem; top: -5rem; z-index: 200;
+  padding: .8rem 1.1rem; background: var(--ink); color: var(--paper);
+  font: 500 .75rem/1 var(--mono); letter-spacing: .06em;
+}
+.skip-link:focus { top: 1rem; }
+
+/* ---------- duo type: English first, Traditional Chinese paired ---- */
+[lang="zh-Hant"] { font-family: var(--zh); letter-spacing: 0; }
+/* inline pairs — nav, chips, captions, list items */
+.chapters a [lang="zh-Hant"], .chip [lang="zh-Hant"], .text-link [lang="zh-Hant"],
+.services li li [lang="zh-Hant"], .contact dt [lang="zh-Hant"], .contact dd [lang="zh-Hant"],
+.skip-link [lang="zh-Hant"], .case-close [lang="zh-Hant"],
+.case-return [lang="zh-Hant"], .next-label [lang="zh-Hant"], .read-toggle [lang="zh-Hant"] {
+  margin-left: .35em; font-size: .94em; opacity: .92;
+}
+/* stacked pairs — headings, lead text, scopes */
+h2 .zh, h2 [lang="zh-Hant"], h3 [lang="zh-Hant"], .plate-scope .zh, .case-scope .zh, .case-cat .zh,
+.studio-lead .zh, .index-empty .zh {
+  display: block;
+}
+h2 [lang="zh-Hant"] { margin-top: .45rem; font-size: .42em; font-weight: 400; color: var(--muted); line-height: 1.4; }
+/* Chinese display lines read better with air between the characters: titles open wide, small labels stay close */
+h2 [lang="zh-Hant"] { letter-spacing: .3em; }
+h3 [lang="zh-Hant"] { letter-spacing: .16em; }
+.studio-lead .zh, .case-intro .zh { letter-spacing: .06em; }
+h3 [lang="zh-Hant"] { margin-top: .2rem; font-size: .78em; font-weight: 400; color: var(--muted); }
+
+.text-link {
+  display: inline-flex; align-items: center; gap: .7rem;
+  padding-bottom: .35rem;
+  border-bottom: 1px solid currentColor;
+  font: 500 .78rem/1 var(--mono);
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.text-link i { font-style: normal; transition: transform var(--t); }
+.text-link:hover i { transform: translateY(.2rem); }
+.text-link--sm { border-bottom-color: rgba(var(--paper-rgb),.4); }
+.text-link--sm:hover i { transform: translateY(-.2rem); }
+

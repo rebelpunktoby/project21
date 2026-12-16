@@ -1,0 +1,21 @@
+/* =================================================================
+   PROJECT VIEW TYPE — one quiet scale, ratio 1.25 (a major third) from 11px,
+   so the words step back and the work leads: 11 · 13.75 · 17.2 · 21.5 · 26.9
+   ================================================================= */
+.case {
+  --t0: .6875rem; --t1: calc(var(--t0) * 1.25); --t2: calc(var(--t1) * 1.25);
+  --t3: calc(var(--t2) * 1.25); --t4: calc(var(--t3) * 1.25);
+}
+.case .case-bar-title, .case .case-close, .case .case-step, .case .case-sheet-title,
+.case .case-cat, .case .next-label, .case .hang-n, .case .case-scope { font-size: var(--t0); }
+.case .case-cat, .case .case-scope { line-height: 1.7; }
+.case .case-sheet .read-col { font-size: var(--t1); line-height: 1.72; gap: .9rem; }
+.case .case-sheet-text { gap: 1.1rem; }
+.case .next-name { font-size: var(--t3); }
+.case .case-track > .case-head h2 { font-size: var(--t4); letter-spacing: -.035em; }
+@media (max-width: 620px) {
+  .case .next-name { font-size: var(--t2); }
+  .case .case-track > .case-head h2 { font-size: var(--t3); }
+}
+.case #d-title:focus { outline: none; }
+

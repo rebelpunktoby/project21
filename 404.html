@@ -9,29 +9,29 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <style>
-@font-face { font-family: "P21 Display"; font-weight: 700; font-display: swap; src: url("/fonts/bricolage-700.woff2") format("woff2"); }
-@font-face { font-family: "P21 Text"; font-weight: 400 700; font-display: swap; src: url("/fonts/instrument-sans-var.woff2") format("woff2"); }
-@font-face { font-family: "P21 Mono"; font-weight: 500; font-display: swap; src: url("/fonts/dm-mono-500.woff2") format("woff2"); }
+@font-face { font-family: "Site Display"; font-weight: 700; font-display: swap; src: url("/fonts/bricolage-700.woff2") format("woff2"); }
+@font-face { font-family: "Site Text"; font-weight: 400 700; font-display: swap; src: url("/fonts/instrument-sans-var.woff2") format("woff2"); }
+@font-face { font-family: "Site Mono"; font-weight: 500; font-display: swap; src: url("/fonts/dm-mono-500.woff2") format("woff2"); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
   display: grid; grid-template-rows: auto 1fr auto; gap: 2rem; padding: clamp(1.2rem, 4vw, 3rem);
   background: #131310; color: #F2F0EA;
-  font: 400 1rem/1.6 "P21 Text", "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", sans-serif;
+  font: 400 1rem/1.6 "Site Text", "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", sans-serif;
 }
 a { color: inherit; }
 .mark { display: inline-flex; line-height: 0; color: #F2F0EA; }
 .mark svg { height: clamp(1.7rem, 2.6vw, 2.5rem); width: auto; }
 main { align-self: center; max-width: 44rem; }
-h1 { margin: 0; font: 700 clamp(4.5rem, 18vw, 13rem)/.82 "P21 Display", "P21 Text", sans-serif; letter-spacing: -.06em; }
+h1 { margin: 0; font: 700 clamp(4.5rem, 18vw, 13rem)/.82 "Site Display", "Site Text", sans-serif; letter-spacing: -.06em; }
 h1 span { color: transparent; -webkit-text-stroke: max(1px, .012em) #F2F0EA; }
 p { margin: 1.6rem 0 0; font-size: clamp(1rem, 1.4vw, 1.15rem); color: rgba(242,240,234,.8); }
 p [lang="zh-Hant"] { display: block; margin-top: .3rem; letter-spacing: .06em; color: rgba(242,240,234,.7); }
 .home { display: inline-flex; gap: .6rem; margin-top: 2rem; padding: .7rem 0 .4rem;
-  font: 500 .75rem/1 "P21 Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase;
+  font: 500 .75rem/1 "Site Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase;
   text-decoration: none; border-bottom: 1px solid currentColor; }
 .home:hover { color: #D9541F; }
-footer { font: 500 .68rem/1.6 "P21 Mono", ui-monospace, monospace; letter-spacing: .08em; color: rgba(242,240,234,.6); }
+footer { font: 500 .68rem/1.6 "Site Mono", ui-monospace, monospace; letter-spacing: .08em; color: rgba(242,240,234,.6); }
 </style>
 </head>
 <body>

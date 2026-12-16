@@ -1,0 +1,32 @@
+/* =================================================================
+   REDUCED MOTION
+   ================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .reveal, .rise, .rise.is-visible { opacity: 1; transform: none; animation: none; }
+  .wx { transition: none; transform: none !important; will-change: auto; }
+  body { transition: none; }
+  .dim, .dim.is-on, .case-dim { display: none; }
+  .plate-frame, .plate-foot { opacity: 1 !important; transform: none !important; transition: none; }
+  .case-body .seq img { animation: none !important; clip-path: none; transform: none !important; }
+  .case-ghost { display: none; }
+  .kwin-wrap { transform: none; transition: none; }
+  .case-top { transition: none; }
+  .contact-call .ct-line { animation: none !important; transform: none !important; }
+  .case-body > .hang { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .case-zoom, .case-sheet, .page-up { animation: none; }
+  .site-header { transition: none; }
+  .fx-canvas { animation: none; display: none; }
+  .case-track { transition: none; }
+  .fx-snap { scroll-behavior: auto; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .plate-peek { display: none; }
+  .chapter-progress { transition: none; }
+  .plate:hover .plate-frame img { transform: scale(var(--z, 1)); }
+}
+

@@ -1,0 +1,19 @@
+/* =================================================================
+   SALES — a way in at the end of every project, a last call before the footer
+   ================================================================= */
+
+.case-start { display: grid; gap: .35rem; align-content: start; color: var(--ink); text-decoration: none; }
+.case-start .start-mail { font-size: var(--t1, .86rem); border-bottom: 1px solid var(--line); justify-self: start; padding-bottom: .15rem; transition: border-color var(--t); }
+.case-start:hover .start-mail { border-bottom-color: var(--seal); }
+.case-start i { font-style: normal; color: var(--seal); }
+.case-track > .case-foot .case-start { padding: 1.4rem clamp(1.2rem, 3vw, 1.6rem); border-top: 1px solid var(--line); transition: background-color var(--t); }
+.case-track > .case-foot .case-start:hover { background: color-mix(in srgb, var(--paper) 100%, transparent); }
+
+.close-call { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 1rem 2rem;
+  margin: 0 var(--pad); padding: clamp(2.4rem, 6vw, 4.5rem) 0; border-top: 1px solid var(--line); }
+.close-line { font-size: clamp(1.5rem, 3.2vw, 2.6rem); letter-spacing: -.03em; line-height: 1.1; }
+.close-line [lang="zh-Hant"] { display: block; margin-top: .5rem; font-size: .45em; letter-spacing: .32em; color: var(--muted); }
+.close-mail { font-family: var(--mono); font-size: .85rem; letter-spacing: .04em; color: var(--ink); border-bottom: 1px solid var(--ink); padding: .5rem 0 .25rem; }
+.close-mail i { font-style: normal; color: var(--seal); }
+.close-mail:hover { color: var(--seal); border-bottom-color: var(--seal); }
+

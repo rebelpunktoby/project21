@@ -1,0 +1,13 @@
+/* =================================================================
+   VIEW TRANSITION — index plate → case study opening image
+   ================================================================= */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .4s; }
+::view-transition-group(plate) {
+  animation-duration: .62s;
+  animation-timing-function: cubic-bezier(.2,.75,.15,1);
+}
+::view-transition-old(plate), ::view-transition-new(plate) {
+  animation: none; mix-blend-mode: normal; object-fit: contain;
+}
+::view-transition-old(plate) { display: none; }
+

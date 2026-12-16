@@ -1,0 +1,221 @@
+/* =================================================================
+   THE CASE — a project reads downwards on every screen, one piece per
+   slide. Pieces hang left, centre and right in turn; the free side
+   holds a 萬花筒 window. Phones keep the tighter stack.
+   ================================================================= */
+
+.case { overflow: hidden; }
+.case-shell { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.case-track {
+  --slide: calc(100dvh - 3.5rem);
+  position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 2.4rem;
+  min-height: 0; height: 100%;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain;
+  padding: 1.4rem 5vw 2.5rem; scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent) transparent;
+}
+.case-track:focus-visible { outline: 2px solid var(--seal); outline-offset: -4px; }
+.case-track > .case-head h2 { font-size: clamp(1.75rem, 2.6vw, 3.2rem); text-wrap: balance; }
+.case-track > .case-head { flex: 0 0 auto; display: flex; flex-direction: column; gap: 1.1rem; padding: 1.3rem 1.1rem; }
+.case-track .case-intro .read-full { grid-template-columns: 1fr; }
+.case-track > .case-body {
+  position: relative; flex: 0 0 auto; display: flex; flex-direction: column; align-items: stretch; gap: 2.6rem;
+  padding: 0 5vw; margin-inline: -5vw; overflow-x: clip;        /* windows are cut at the screen edge, never scrollable */
+}
+.case-track .seq { margin: 0; }
+.case-track .seq img { width: 100%; height: auto; max-width: none; }
+.case-track .seq--pause { display: none; }
+.case-track > .case-foot { flex: 0 0 auto; display: flex; flex-direction: column; margin: 0; border: 0; }
+.case-track > .case-foot .case-return { border-left: 0; color: var(--ink); border-top: 1px solid var(--line); }
+
+/* the hung wall: big · pair · low · high (set by ROT in site.js) */
+.hang { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.case-track .hang > .seq, .case-track .hang-cell > .seq { width: 100%; flex: 0 0 auto; }
+.hang--high { width: 82%; align-self: flex-start; }
+.hang--low  { width: 82%; align-self: flex-end; }
+.hang--pair { flex-direction: row; align-items: flex-start; gap: 4vw; }
+.hang-cell  { position: relative; width: 48%; display: flex; flex-direction: column; }
+.hang--pair > .hang-cell:last-child { margin-top: 3.2rem; }
+.hang-n {
+  order: 2; align-self: flex-start; margin-top: .55rem; z-index: 2; white-space: nowrap; pointer-events: none;
+  font: 500 .66rem/1 var(--mono); letter-spacing: .12em;
+}
+.hang-n i { font-style: normal; opacity: .55; }
+.hang--low > .hang-n { align-self: flex-end; margin-left: 0; }
+
+/* wider screens: each piece is a slide about a screen tall */
+@media (min-width: 900px) {
+  .case-track { gap: 0; padding: 0 var(--pad) 3rem; }
+  .case-track > .case-head {
+    position: absolute; z-index: 3; left: var(--pad); top: calc(var(--slide) / 2); transform: translateY(-50%);
+    width: min(17rem, 24vw); padding: 1.2rem 1.15rem; gap: .8rem;   /* sized to the quieter type */
+  }
+  .case-track > .case-body { gap: 0; padding: 0 var(--pad); margin-inline: calc(var(--pad) * -1); }
+  /* every piece is its own slide: one screen tall, the work as big as the screen allows, snapping into place */
+  /* no CSS snap: it pulls a mouse-wheel step back; site.js settles the nearest piece once scrolling stops */
+  .hang { justify-content: center; align-items: center; min-height: var(--slide); padding-block: 5vh; }
+  /* sized from each piece's own proportions (--ar), so it is never taller than the screen */
+  .case-track .hang > .seq { width: min(80vw, calc(var(--slide) * .84 * var(--ar, 1))); }
+  .hang--open { align-items: flex-end; padding-right: 2%; }
+  .case-track .hang--open > .seq { width: min(60vw, calc(var(--slide) * .84 * var(--ar, 1))); }
+  .case-track .hang--mid > .seq { width: min(80vw, calc(var(--slide) * .84 * var(--ar, 1))); }
+  .hang--high, .hang--low { width: auto; align-self: stretch; }
+  /* hung pieces keep clear of the ↑ button's column on either edge */
+  .hang--high { align-items: flex-start; padding-left: calc(var(--pad) + 3.4rem); }
+  .hang--low  { align-items: flex-end; padding-right: calc(var(--pad) + 3.4rem); }
+  .case-track .hang--high > .seq, .case-track .hang--low > .seq { width: min(64vw, calc(var(--slide) * .8 * var(--ar, 1))); }
+  .hang--pair { flex-direction: row; justify-content: center; align-items: center; gap: 4vw; }
+  .hang-cell { width: auto; align-items: flex-start; }
+  .case-track .hang-cell > .seq { width: min(42vw, calc(var(--slide) * .74 * var(--ar, 1))); }
+  .hang--pair > .hang-cell:last-child { margin-top: 5vh; }
+  .hang--low > .hang-n { margin-left: -.45rem; }
+  .case-track > .case-foot { min-height: 60vh; justify-content: center; align-items: center; background: none !important; }
+  .case-track > .case-foot { align-items: stretch; width: min(26rem, 40vw); margin-inline: auto; }
+  .case-track > .case-foot > * { background: color-mix(in srgb, var(--paper) 92%, transparent); }
+}
+
+/* 萬花筒 windows in the free side --------------------------------------
+   a round window beside a piece hung left or right; a hairline in the
+   project's colour runs down the middle of the wall */
+.case-track > .case-body::before {
+  content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 85%, transparent);
+}
+.kwin-wrap {
+  position: absolute; top: 50%; width: 34vw; aspect-ratio: 1; margin-top: -17vw; pointer-events: none;
+  border-radius: 50%; padding: 3px;
+  box-shadow: 0 0 0 1px var(--accent), 0 0 0 .5rem color-mix(in srgb, var(--paper) 70%, transparent);
+  transform: scale(calc(.94 + var(--dim-open, 0) * .1)); transition: transform .5s ease;
+}
+.kwin { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--paper-2); }
+.hang--high > .kwin-wrap { left: calc(100% + 3vw); }
+.hang--low  > .kwin-wrap { right: calc(100% + 3vw); }
+@media (min-width: 900px) {
+  /* each window sits in the side its piece leaves free */
+  .kwin-wrap { width: min(19vw, 30vh); margin-top: calc(min(19vw, 30vh) / -2); top: 50%; }
+  .hang--low  > .kwin-wrap { right: auto; left: 5%; }
+  .hang--high > .kwin-wrap { left: auto; right: 5%; }
+}
+
+/* back to start — same spot wherever you are in a project */
+.case-top {
+  position: absolute; left: var(--pad); bottom: 1.1rem; z-index: 25;
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--paper) 94%, transparent); color: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--accent), 0 8px 22px -10px rgba(0,0,0,.45);
+  font: 400 1.15rem/1 var(--mono);
+  opacity: 0; visibility: hidden; transform: translateY(.5rem);
+  transition: opacity .3s ease, transform .3s ease, visibility 0s linear .3s;
+}
+.case-top.is-on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.case-top i { font-style: normal; }
+.case-top:hover { background: var(--paper); }
+.case-top:focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
+.case-top-tip {
+  position: absolute; left: calc(100% + .6rem); top: 50%; transform: translateY(-50%); white-space: nowrap;
+  padding: .4rem .6rem; border-radius: 2px; background: var(--ink); color: var(--paper);
+  font: 500 .66rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  opacity: 0; pointer-events: none; transition: opacity .2s ease;
+}
+.case-top-tip [lang="zh-Hant"] { text-transform: none; margin-left: .4em; }
+.case-top:hover .case-top-tip, .case-top:focus-visible .case-top-tip { opacity: 1; }
+
+/* puzzles: same-shaped detail/product shots share one panel -------- */
+.case-track .seq--mosaic { display: grid; gap: 8px; }
+.seq--m2 { grid-template-columns: 1fr 1fr; }
+.seq--m3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+.seq--m3 > .m-cell:first-child { grid-row: span 2; }
+.seq--m4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.seq--m2v { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+.m-cell {
+  position: relative; display: block; min-width: 0; min-height: 0;
+  padding: 0; border: 0; overflow: clip; cursor: zoom-in; background: var(--paper-2);
+}
+.case-track .m-cell img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.m-cell::after {
+  content: "+"; position: absolute; right: .5rem; bottom: .5rem;
+  width: 1.6rem; height: 1.6rem; display: grid; place-items: center;
+  background: var(--ink); color: var(--paper); font: 500 .9rem/1 var(--mono);
+  opacity: 0; transform: scale(.85); transition: opacity .25s ease, transform .25s ease;
+}
+.m-cell:hover::after, .m-cell:focus-visible::after { opacity: 1; transform: none; }
+.m-cell:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+@media (max-width: 620px) {
+  .case-track .seq--mosaic { gap: 5px; }
+  .m-cell::after { opacity: .85; transform: none; }       /* touch: show the hint */
+}
+/* swapping to the previous / next project: the strip dips and comes back */
+.case-track.is-swapping { opacity: 0; transition: none; }
+.case-track { transition: opacity .32s ease; }
+/* zoom */
+.case-zoom {
+  position: absolute; inset: 0; z-index: 30;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem;
+  padding: 3.5rem var(--pad) 2rem;
+  background: color-mix(in srgb, var(--ink-2) 94%, transparent); cursor: zoom-out;
+  animation: zoom-in .25s ease;
+}
+.case-zoom[hidden] { display: none; }
+.case-zoom img { grid-column: 2; justify-self: center; max-width: 100%; max-height: calc(100dvh - 6rem); width: auto; height: auto; object-fit: contain; }
+.case-zoom-close {
+  position: absolute; top: 1rem; right: var(--pad); color: var(--paper);
+  font: 500 .72rem/1 var(--mono); letter-spacing: .09em; text-transform: uppercase;
+}
+.case-zoom-close [lang="zh-Hant"] { text-transform: none; margin-left: .35em; opacity: .72; }
+.case-zoom-nav { color: var(--paper); font: 400 1.4rem/1 var(--mono); padding: .8rem; opacity: .7; cursor: pointer; }
+.case-zoom-nav:hover { opacity: 1; }
+.case-zoom-nav.prev { grid-column: 1; } .case-zoom-nav.next { grid-column: 3; }
+@keyframes zoom-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* layers inside a project ------------------------------------------ */
+/* 1. parallax: each image drifts inside its frame as it passes, and each piece rises and settles as it comes up */
+.case-track .seq:not(.seq--opening), .case-track .pair-cell { overflow: clip; }   /* clip, not hidden: hidden would make each frame its own scroller and freeze the view() timelines */
+@supports (animation-timeline: view()) {
+  .case-body .seq:not(.seq--opening) img {
+    animation: var(--wipe, seq-wipe-y) 1ms linear forwards, seq-drift-y 1ms linear both;
+    animation-timeline: view(block), view(block);
+    animation-range: entry 0% entry 55%, cover 0% cover 100%;
+  }
+  .case-body > .hang:not(.hang--open) {
+    animation: hang-rise 1ms linear both; animation-timeline: view(block); animation-range: entry 0% entry 70%;
+  }
+  .case-body > .hang--high { --hx: -6%; } .case-body > .hang--low { --hx: 6%; }
+  @keyframes hang-rise { from { opacity: .25; transform: translate3d(var(--hx, 0), 2.4rem, 0) scale(.94); } to { opacity: 1; transform: none; } }
+  @keyframes seq-drift-y { from { transform: translateY(5%) scale(1.1); } to { transform: translateY(-5%) scale(1.1); } }
+}
+/* 2. ghost title: the project's name, huge and outlined, sliding slower than the images */
+.case-ghost {
+  position: absolute; left: 0; bottom: 4vh; z-index: 0; pointer-events: none;
+  font: 600 clamp(9rem, 34vh, 22rem)/.8 var(--sans); letter-spacing: -.05em; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 1.5px var(--accent);
+  opacity: .16; will-change: transform;
+}
+/* 3. progress: a rule under the case bar, in the project's colour */
+.case-bar { position: sticky; }
+.case-progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: var(--accent); transform: scaleX(0); transform-origin: left; will-change: transform;
+}
+
+@media (max-width: 620px) {
+  .case-bar { grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: .5rem; padding-inline: .6rem var(--pad); }
+  .case-bar-mark { width: 1rem; }
+  .case-step span { display: none; }
+  .case-step { min-width: 44px; padding: 0; justify-content: center; }
+  .case-step i { font-size: 1.6rem; }
+  .case-close > span { display: none; }                 /* × alone; the button's label still says Close 關閉 */
+  .case-close { min-width: 44px; min-height: 44px; justify-content: center; }
+  .case-close i { font-size: 1.5rem; }
+  .case-steps { gap: 0; }
+  .case-sheet {
+    left: 0; right: 0; top: auto; width: auto; max-height: 72dvh;
+    border-left: 0; border-top: 2px solid var(--accent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 70%, transparent), color-mix(in srgb, var(--paper) 96%, transparent) 1.3rem);
+    animation-name: sheet-up;
+  }
+  @keyframes sheet-up { from { transform: translateY(100%); opacity: .4; } }
+  .case-top { left: auto; right: var(--pad); bottom: 1rem; }
+  .case-top-tip { display: none; }
+  .sheet-open .case-top { opacity: 0; visibility: hidden; }
+}
+

@@ -1,0 +1,13 @@
+/* =================================================================
+   KALEIDOSCOPE — a band between Work and Studio. Drawn on a canvas
+   from the cover of the last project seen; turns with the scroll.
+   ================================================================= */
+.kaleido {
+  height: min(65vh, 40rem);
+  background: var(--ink-2);
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+}
+.kaleido canvas { display: block; width: 100%; height: 100%; }
+@media (max-width: 620px) { .kaleido { height: 50vh; } }
+

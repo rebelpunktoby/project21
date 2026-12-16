@@ -1,0 +1,272 @@
+/* =================================================================
+   WORK
+   ================================================================= */
+.chips { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; padding-bottom: .35rem; }
+.chip {
+  padding: .3rem 0;
+  border-bottom: 1px solid transparent;
+  font: 500 .7rem/1 var(--mono); letter-spacing: .04em;
+  color: var(--muted);
+  transition: color var(--t), border-color var(--t);
+}
+.chip:hover { color: var(--ink); }
+.chip.is-active { color: var(--ink); border-bottom-color: var(--ink); }
+.index-empty {
+  padding: 4rem 0; color: var(--muted);
+  font: 500 .8rem/1.6 var(--mono); letter-spacing: .06em;
+}
+
+/* ---------- plates view ------------------------------------------ */
+.index-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: clamp(2rem, 3.4vw, 3.4rem) var(--gap);
+}
+.plate {
+  display: grid; gap: .7rem;
+  text-align: left;
+  position: relative;
+}
+.plate::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; z-index: 1;
+  background: var(--accent);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform var(--t);
+}
+.plate:hover::before, .plate:focus-visible::before { transform: scaleX(1); }
+
+.plate-frame, .plate-foot { transition: opacity .55s ease, transform .55s cubic-bezier(.2,.75,.15,1); }
+.index.has-focus .plate:not(.is-focus):not(:hover):not(:focus-within) .plate-frame { opacity: .66; transform: scale(.975); }
+.index.has-focus .plate:not(.is-focus):not(:hover):not(:focus-within) .plate-foot  { opacity: .62; }
+/* paper veil under captions and filters, so text stays readable over the dimension */
+.plate-foot { padding: .3rem .45rem .35rem; margin: -.3rem -.45rem 0; border-radius: 2px;
+  background: color-mix(in srgb, var(--paper) 86%, transparent); }
+.chapter--work .chapter-head { padding-inline: .45rem; padding-bottom: .4rem; margin-inline: -.45rem;
+  background: color-mix(in srgb, var(--paper) 86%, transparent); }
+.plate-frame {
+  position: relative; display: block; overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: color-mix(in srgb, var(--accent) 7%, var(--paper-2));
+}
+.plate-frame img {
+  width: 100%; height: 100%;
+  object-fit: contain;            /* never crop a supplied title plate; only the sparse covers zoom in, by hand */
+  transition: transform .7s cubic-bezier(.2,.75,.15,1);
+}
+.plate:hover .plate-frame img { transform: scale(1.018); }
+.plate-cue {
+  position: absolute; right: .55rem; bottom: .55rem;
+  padding: .35rem .55rem;
+  background: var(--ink); color: var(--paper);
+  font: 500 .6rem/1 var(--mono); letter-spacing: .09em; text-transform: uppercase;
+  opacity: 0; transform: translateY(.35rem);
+  transition: opacity var(--t), transform var(--t);
+}
+.plate:hover .plate-cue, .plate:focus-visible .plate-cue { opacity: 1; transform: none; }
+/* desktop: the cue follows the cursor instead of sitting in the corner */
+@media (hover: hover) and (pointer: fine) {
+  .plate-cue {
+    right: auto; bottom: auto; left: 0; top: 0;
+    padding: .45rem .65rem; white-space: nowrap;
+    transform: translate(var(--cx, -100px), var(--cy, -100px)) translate(-50%, -50%) scale(.85);
+    transition: opacity .25s ease, transform .18s cubic-bezier(.2,.75,.15,1);
+    will-change: transform;
+  }
+  .plate:hover .plate-cue {
+    transform: translate(var(--cx, -100px), var(--cy, -100px)) translate(-50%, -50%) scale(1);
+  }
+  .plate:focus-visible:not(:hover) .plate-cue { transform: translate(1rem, 1rem); }
+  .plate-cue [lang="zh-Hant"] { margin-left: .4em; opacity: .75; }
+}
+
+.plate-foot { display: grid; gap: .22rem; }
+.plate-name {
+  font-size: .9rem; font-weight: 600; letter-spacing: -.012em;
+}
+.plate-scope {
+  font: 400 .68rem/1.5 var(--mono);
+  letter-spacing: .02em; color: var(--muted);
+}
+.plate-scope .zh { font-size: .95em; }
+
+/* EDITORIAL RHYTHM — plates of different sizes on a 12-column measure, in a six-beat pattern */
+.plate-name { font-size: clamp(1rem, 1.25vw, 1.25rem); letter-spacing: -.02em; }
+.plate-scope { font-size: .7rem; }
+@media (min-width: 1000px) {
+  /* placed two to a row by shape (site.js placeRow): wide 7 + upright 5, uprights 5 + 5, wides 6 + 6 */
+  .index-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: clamp(2.6rem, 4.5vw, 4.5rem); align-items: start; }
+  .index-grid .plate { grid-column: var(--gc, span 6); margin-top: var(--mt, 0); }
+  .index-grid .plate--land .plate-name { font-size: clamp(1.3rem, 1.9vw, 1.9rem); }
+}
+.plate-foot { justify-self: start; }
+@media (min-width: 621px) and (max-width: 999px) {
+  /* tablet: wide pieces across the full measure, upright ones two side by side, the second dropped */
+  .index-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 3.2rem; column-gap: var(--gap); align-items: start; }
+  .index-grid .plate--port { grid-column: span 3; }
+  .index-grid .plate--land { grid-column: 1 / -1; }
+  .index-grid .plate--port.is-right { margin-top: 3rem; }
+}
+@media (max-width: 620px) {
+  /* phone: every piece edge to edge at its own shape, as large as the screen allows */
+  .index-grid { gap: 2.6rem; }
+  .plate .plate-frame { margin-inline: calc(var(--pad) * -1); }
+  .plate-foot { margin-top: -.1rem; }
+}
+/* captions follow the side a piece hangs on */
+.index .plate.is-right .plate-foot { justify-self: end; text-align: right; }
+
+/* the frame takes the piece's own shape; the title plate rides on it as a small pinned label */
+.index .plate-frame { aspect-ratio: var(--ar, 4 / 3); background: color-mix(in srgb, var(--accent) 12%, var(--paper-2)); }
+.index .plate-frame > .plate-img { object-fit: cover; }
+.plate-tag {
+  position: absolute; left: clamp(.6rem, 1.4vw, 1.1rem); bottom: clamp(.6rem, 1.4vw, 1.1rem); z-index: 2;
+  width: clamp(5.4rem, 24%, 10.5rem); aspect-ratio: 4 / 3; overflow: hidden;
+  background: var(--paper-2); outline: 3px solid var(--paper);
+  box-shadow: 0 14px 30px -14px rgba(var(--ink-rgb), .55);
+  transition: transform .55s cubic-bezier(.2,.75,.15,1);
+}
+.plate.is-right .plate-tag { left: auto; right: clamp(.6rem, 1.4vw, 1.1rem); }
+.plate-tag img { width: 100%; height: 100%; object-fit: contain; }
+.plate:hover .plate-tag, .plate:focus-visible .plate-tag { transform: translateY(-.35rem); }
+.plate--lead .plate-tag { width: clamp(6.5rem, 20%, 12rem); }
+/* off-screen sections are not laid out or painted until they come near: the opening frames go to the hero.
+   The intrinsic sizes are close to the real ones, and 'auto' remembers the real size once seen. */
+main > #work { content-visibility: auto; contain-intrinsic-size: auto 8800px; }
+main > #studio, main > #services { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* ---------- WORK IN CHAPTERS --------------------------------------
+   Each category is a chapter with its own ground: a low tint of its lead colour plus grain,
+   held still (sticky) while you are inside the chapter, so the colour feels locked to it.
+   A sticky label with a scroll-driven hairline says where you are; a short 萬花筒 band,
+   turned by the scroll, hands over to the next chapter. All compositor work: no scroll JS. */
+.wk-ch { position: relative; isolation: isolate; padding-bottom: clamp(3rem, 7vw, 6rem); view-timeline: --wk block; }
+.wk-ch + .wk-ch, .wk-break + .wk-ch { padding-top: clamp(2.5rem, 5vw, 4.5rem); }
+.wk-ground {
+  position: sticky; top: 0; z-index: -1;
+  height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh;
+  margin-inline: calc(var(--pad) * -1);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 180px,
+    color-mix(in srgb, var(--wk-c) 9%, transparent);
+  -webkit-mask: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+          mask: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  pointer-events: none;
+}
+.wk-ch--lines .wk-ground {
+  background:
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--wk-c) 14%, transparent) 0 1px, transparent 1px 7px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 120px,
+    color-mix(in srgb, var(--wk-c) 12%, transparent);
+}
+.wk-tag {
+  position: sticky; top: .6rem; z-index: 3;
+  display: inline-grid; gap: .45rem; margin-bottom: clamp(1.4rem, 3vw, 2.4rem);
+  padding: .5rem .7rem .55rem; margin-left: -.7rem;
+  background: color-mix(in srgb, var(--paper) 90%, transparent); border-radius: 2px;
+  transition: translate .35s cubic-bezier(.2,.75,.15,1);
+}
+body:has(.site-header:not(.is-tucked)) .wk-tag { translate: 0 var(--bar); }
+.wk-tag h3 {
+  font: 700 clamp(1.15rem, 1.9vw, 1.6rem)/1.05 var(--display); letter-spacing: -.03em;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6em;
+}
+.wk-tag h3 .zh { font: 500 .62em/1 var(--sans); letter-spacing: .18em; color: var(--muted); }
+.wk-bar { display: block; height: 2px; width: 100%; background: color-mix(in srgb, var(--wk-c) 22%, transparent); position: relative; overflow: hidden; }
+.wk-bar::after { content: ""; position: absolute; inset: 0; background: var(--wk-c); transform-origin: left; transform: scaleX(.18); }
+@supports (animation-timeline: view()) {
+  .wk-bar::after { animation: wk-fill linear both; animation-timeline: --wk; animation-range: contain 0% contain 100%; }
+  @keyframes wk-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+.wk-open { display: grid; gap: 1.2rem var(--gap); margin-bottom: clamp(2.4rem, 5vw, 4.5rem); align-items: end; }
+.wk-line {
+  max-width: 34ch; font-size: clamp(.95rem, 1.15vw, 1.1rem); line-height: 1.55; letter-spacing: -.005em;
+}
+.wk-line .zh { display: block; text-wrap: balance; margin-top: .55rem; font-size: .86em; line-height: 1.85; letter-spacing: .06em; color: var(--muted); }
+.wk-open--none .wk-line { max-width: 40ch; text-wrap: balance; }
+.plate--lead .plate-name { font-size: clamp(1.5rem, 2.6vw, 2.5rem) !important; }
+.plate--lead .plate-frame { aspect-ratio: 16 / 10; }
+.plate--lead .plate-frame > .plate-img { object-fit: cover; }
+@media (min-width: 1000px) {
+  .wk-open { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .wk-open--right .plate--lead { grid-column: 1 / span 8; }
+  .wk-open--right .wk-line { grid-column: 10 / span 3; }
+  .wk-open--left  .plate--lead { grid-column: 5 / span 8; grid-row: 1; }
+  .wk-open--left  .wk-line { grid-column: 1 / span 3; grid-row: 1; text-align: right; justify-self: end; }
+  .wk-open--left  .plate--lead .plate-foot { justify-self: end; text-align: right; }
+  .wk-open--none  .wk-line { grid-column: 1 / span 6; }
+}
+@media (max-width: 999px) { .wk-line { max-width: 40ch; } }
+
+/* yin and yang: the middle chapter turns dark. Food & Beverage runs from about 41% to 62% of the page,
+   so the light-to-dark turn lands on the golden point and the page splits close to 62 : 38 light to dark
+   (hero and the first chapter light, the food chapter dark, experiments and contact light, Studio dark,
+   Services light, the footer dark). The bands either side fade only on their light edge. */
+.wk-ch--dark {
+  --paper-local: var(--ink-2);
+  color: var(--paper);
+  --muted: #A9A79C;                 /* 7.4:1 on the dark ground */
+  --line: rgba(var(--paper-rgb), .16);
+}
+.wk-ch--dark::before {
+  content: ""; position: absolute; z-index: -2; top: 0; bottom: 0;
+  left: calc(var(--pad) * -1); right: calc(var(--pad) * -1);
+  background: var(--paper-local);
+}
+.wk-ch--dark .wk-ground {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 180px,
+    radial-gradient(120% 80% at 70% 35%, color-mix(in srgb, var(--wk-c) 16%, transparent), transparent 70%);
+}
+.wk-ch--dark .wk-tag { background: color-mix(in srgb, var(--paper-local) 88%, transparent); }
+.wk-ch--dark .wk-tag h3 { color: var(--paper); }
+.wk-ch--dark .plate-foot { background: color-mix(in srgb, var(--paper-local) 84%, transparent); }
+.wk-ch--dark .plate-name { color: var(--paper); }
+.wk-ch--dark .plate-tag { outline-color: var(--paper-local); box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .7); }
+.wk-ch--dark .plate-frame { background: color-mix(in srgb, var(--accent) 14%, #26251f); }
+.wk-ch--dark .wk-line { color: rgba(var(--paper-rgb), .9); }
+.wk-ch--dark + .wk-break, .wk-break:has(+ .wk-ch--dark) { background: color-mix(in srgb, var(--wk-c) 30%, #14110f); }
+/* the band into the dark chapter fades only at its top, the band out of it only at its bottom */
+.wk-break:has(+ .wk-ch--dark) {
+  -webkit-mask: linear-gradient(transparent, #000 22%); mask: linear-gradient(transparent, #000 22%);
+}
+.wk-ch--dark + .wk-break {
+  -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent);
+}
+.wk-ch--dark .wk-ground { -webkit-mask: none; mask: none; }
+
+/* 萬花筒 band between chapters: twelve mirrored wedges of the next chapter's picture,
+   turned by the scroll (compositor); still without scroll timelines or under reduced motion */
+.wk-break {
+  position: relative; overflow: hidden; isolation: isolate;
+  height: clamp(13rem, 36vh, 21rem); margin-inline: calc(var(--pad) * -1);
+  background: color-mix(in srgb, var(--wk-c) 35%, #14110f);
+  display: grid; place-items: center;
+  -webkit-mask: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+          mask: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+.kx { position: absolute; left: 50%; top: 50%; width: max(130vw, 900px); aspect-ratio: 1; translate: -50% -50%; z-index: -1; }
+.kx i {
+  position: absolute; inset: 0;
+  background: var(--kimg, none) var(--kpos, 78% 58% / 46% auto) no-repeat;
+  clip-path: polygon(50% 50%, 101% 50%, 101% 79.2%);
+  transform: rotate(calc(var(--k) * 30deg));
+}
+.kx i:nth-child(even) { transform: rotate(calc((var(--k) + 1) * 30deg)) scaleY(-1); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .kx { animation: kx-turn linear both; animation-timeline: view(); animation-range: cover; }
+    @keyframes kx-turn { from { rotate: -38deg; scale: 1.12; } to { rotate: 38deg; scale: 1; } }
+  }
+}
+.wk-next {
+  padding: .5rem .8rem; background: var(--paper); color: var(--ink); border-radius: 2px;
+  font: 500 .7rem/1 var(--mono); letter-spacing: .06em; display: inline-flex; gap: .7em; align-items: baseline;
+}
+.wk-next-k { text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+
+/* sparse covers come in close on their artwork, wherever they sit (zoom per cover in site.js) */
+.plate-frame img { transform-origin: var(--zo, 50% 50%); transform: scale(var(--z, 1)); }
+@media (prefers-reduced-motion: no-preference) {
+  .index .plate:hover .plate-frame img { transform: scale(calc(var(--z, 1) * 1.03)); }
+}
+

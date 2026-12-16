@@ -1,4 +1,39 @@
 {
   "name": "PROJECT21",
-  "email": "admin@project21design.com"
+  "email": "admin@project21design.com",
+  "colors": {
+    "paper": "#F2F0EA",
+    "paper2": "#E8E5DC",
+    "ink": "#131310",
+    "ink2": "#1B1B17",
+    "muted": "#5E5D55",
+    "seal": "#A8322A"
+  },
+  "fonts": {
+    "display": [
+      {
+        "file": "bricolage-700.woff2",
+        "weight": "700"
+      }
+    ],
+    "text": [
+      {
+        "file": "instrument-sans-var.woff2",
+        "weight": "400 700"
+      }
+    ],
+    "mono": [
+      {
+        "file": "dm-mono-400.woff2",
+        "weight": "400"
+      },
+      {
+        "file": "dm-mono-500.woff2",
+        "weight": "500 700"
+      }
+    ],
+    "sansFallback": "\"Helvetica Neue\", Helvetica, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", Arial, sans-serif",
+    "monoFallback": "ui-monospace, \"SF Mono\", SFMono-Regular, Menlo, Consolas, \"PingFang TC\", \"Noto Sans TC\", monospace",
+    "second": "\"PingFang TC\", \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Microsoft JhengHei\", \"Helvetica Neue\", Helvetica, sans-serif"
+  }
 }
