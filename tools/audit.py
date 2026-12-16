@@ -14,6 +14,8 @@ For desktop (1440) and phone (390), with motion on and with reduced motion:
   · every Work image loads
   · no lone last word on a line in running text and no over-long lines
   · idle cost on the hero (main-thread busy %) — should stay near 0 on desktop
+  · every project page (/work/<slug>/) opens its project and has its own title, description, canonical,
+    share image, structured data and plain-HTML content
 Exit code 1 if anything fails, so it can gate a push.
 """
 import sys
@@ -84,6 +86,38 @@ with sync_playwright() as p:
                 print(f"  {W} hero idle: main thread busy {busy:.0f}%")
                 if W > 1000 and busy > 15: fails.append(f"{W}: hero idle main thread {busy:.0f}% (should be near 0)")
             ctx.close()
+    # project pages (/work/<slug>/), when the site has them
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    pg = ctx.new_page(); pg.goto(URL); pg.wait_for_timeout(800)
+    pages = pg.evaluate("SITE.pages ? PROJECTS.map(p => [p.slug, p.title]) : []"); good = 0
+    for slug, title in pages:
+        errs, bad = [], []
+        pg = ctx.new_page()
+        pg.on("pageerror", lambda e: errs.append(str(e)[:140]))
+        pg.on("console", lambda x: x.type == "error" and errs.append(x.text[:140]))
+        pg.on("response", lambda r: r.status >= 400 and bad.append(f"{r.status} {r.url[-60:]}"))
+        r = pg.goto(URL + f"work/{slug}/"); pg.wait_for_timeout(1300)
+        tag = f"page work/{slug}/"
+        if not r or r.status != 200: fails.append(f"{tag}: HTTP {r.status if r else '—'}"); pg.close(); continue
+        m = pg.evaluate("""() => ({ open: document.querySelector('#project-dialog').open, shown: (document.querySelector('#d-title') || {}).textContent,
+            canon: (document.querySelector('link[rel=canonical]') || {}).href || '', og: (document.querySelector('meta[property="og:image"]') || {}).content || '',
+            desc: (document.querySelector('meta[name=description]') || {}).content || '', h1: (document.querySelector('#project-static h1') || {}).textContent,
+            ld: (() => { try { return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@type'] } catch (e) { return '' } })(),
+            imgs: document.querySelectorAll('#project-static img').length })""")
+        html = r.text()
+        want = [(m["open"] and m["shown"] == title, "does not open its project"), (f"<title>{title}".replace("&", "&amp;") in html, "title is not its own"),
+                (m["canon"].endswith(f"/work/{slug}/"), "canonical is not its own"), (m["og"].endswith(f"/og/{slug}.jpg"), "share image is not its own"),
+                (len(m["desc"]) > 40, "description missing"), (m["h1"] == title and m["imgs"] >= 1, "plain HTML content missing"), (m["ld"] == "CreativeWork", "structured data missing or invalid")]
+        og = pg.request.get(URL + f"og/{slug}.jpg")
+        if og.status != 200: want.append((False, "share image file missing"))
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(500)
+        if pg.evaluate("location.pathname").endswith(f"/work/{slug}/"): want.append((False, "closing does not return to the home address"))
+        mine = [w for ok, w in want if not ok] + errs[:2] + bad[:2]
+        if mine: fails.append(f"{tag}: " + "; ".join(mine))
+        else: good += 1
+        pg.close()
+    if pages: print(f"  project pages {good}/{len(pages)}")
+    ctx.close()
     b.close()
 
 print("\n✓ all clear" if not fails else "\n✗ " + "\n✗ ".join(fails))
